@@ -1,0 +1,32 @@
+{
+  "name": "codemageddon-autobattler",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "test": "tsx test.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@lezer/python": "^1.1.22",
+    "acorn": "^8.19.2",
+    "lucide": "^1.91.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

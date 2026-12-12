@@ -1,0 +1,90 @@
+import R from '@dimforge/rapier3d-compat'
+import * as acorn from 'acorn'
+import * as lezer from '@lezer/python'
+import {crearPython,preludio} from '../vendor/lenguaje/index.js'
+import {crearInterprete} from '../vendor/interprete/index.js'
+
+import {HZ,LIMIT,radius,type Build,type Job} from './config'
+export * from './config'
+export const ready=R.init()
+const clamp=(x:number,limit=1)=>Math.max(-limit,Math.min(limit,x))
+const distance=(v:R.Vector)=>Math.hypot(v.x,v.z)
+function brain({code,lang}:Job){
+ let drive=0,turn=0,line=0
+ function mover(v:number,w:number){
+  if(!Number.isFinite(v)||!Number.isFinite(w))throw Error('mover necesita dos números finitos')
+  drive=clamp(v); turn=clamp(w); line=vm.medir().linea||0
+ }
+ if(lang==='python'){
+ const r=crearPython({lezer}).traducir(code,{funciones:[{nombre:'mover',destino:'mover'}]})
+ if(!r.ok)throw Error('Python · línea '+r.diagnosticos[0].linea+' · '+r.diagnosticos[0].mensaje)
+ code=r.js
+ }
+ const vm=crearInterprete({acorn,presupuesto:5000,globales:{mover,__py:preludio()}})
+ const source='(function(){'+code+'\n})()'
+ return {close:()=>vm.liberar(),decide(s:ReturnType<typeof sense>){
+ drive=turn=line=0
+ Object.assign(vm.global,s)
+ vm.reiniciarPresupuesto()
+ try{vm.ejecutar(source);vm.vaciarTrabajos()}catch(e:any){throw Error('Línea '+(e.linea||e.loc?.line||'?')+' · '+(e.code==='CBL_PRESUPUESTO'?'Se agotó el presupuesto de instrucciones':e.message||String(e)))}
+ return {drive,turn,line}
+ }}
+}
+function axes(b:R.RigidBody){
+ const {x,y,z,w}=b.rotation()
+ const angle=Math.atan2(2*(w*y-x*z),1-2*(y*y+z*z))
+ return {c:Math.cos(angle),s:Math.sin(angle),up:1-2*(x*x+z*z)}
+}
+function sense(b:R.RigidBody,other:R.RigidBody,t:number){
+ const p=b.translation(),q=other.translation(),{c,s}=axes(b),dx=q.x-p.x,dz=q.z-p.z
+ return {angulo:Math.atan2(-dz*c-dx*s,dx*c-dz*s),borde:radius-distance(p),distancia:Math.hypot(dx,dz),tiempo:t,velocidad:distance(b.linvel())}
+}
+type Command={drive:number,turn:number,line:number}
+function propel(b:R.RigidBody,build:Build,command:Command){
+ const p=b.translation(),v=b.linvel(),{c,s,up}=axes(b)
+ // Approximate differential drive. A single friction budget covers lateral slip and traction.
+ if(up<0.72||p.y>0.395||p.y<0.25||distance(p)>radius+.25)return
+ const forward=c*v.x-s*v.z,side=s*v.x+c*v.z
+ const max=build.grip*9.81
+ const a=clamp((command.drive*4-forward)*6,Math.min(max,build.power/build.mass))
+ const lateral=clamp(-side*12,Math.sqrt(Math.max(0,max*max-a*a)))
+ const k=b.mass()/HZ
+ b.applyImpulse({x:(c*a+s*lateral)*k,y:0,z:(-s*a+c*lateral)*k},true)
+ b.applyTorqueImpulse({x:0,y:clamp((command.turn*3-b.angvel().y)*3,5*build.grip)*k,z:0},true)
+}
+function sample(b:R.RigidBody,sensors:ReturnType<typeof sense>,cmd:Command){
+ return {p:b.translation(),q:b.rotation(),v:b.linvel(),...sensors,...cmd}
+}
+export type Frame={bots:ReturnType<typeof sample>[],hit:boolean}
+export type Run={frames:Frame[],result:string}
+export function duel(job:Job):Run{
+ const ai=brain(job), world=new R.World({x:0,y:-9.81,z:0})
+ try{
+ world.timestep=1/HZ
+ world.createCollider(R.ColliderDesc.cylinder(.24,radius).setTranslation(0,-.24,0).setFriction(.04))
+ const builds=[job.build,{mass:8,power:49,grip:.78}]
+ const bots=builds.map((params,i)=>{
+ const b=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(i?2.35:-2.35,.352,i?-.32:.32).setRotation({x:0,y:i,z:0,w:1-i}).setLinearDamping(.22).setAngularDamping(1.8).setCcdEnabled(true))
+ world.createCollider(R.ColliderDesc.roundCuboid(.74,.315,.58,.035).setMass(params.mass).setFriction(.06).setRestitution(.17),b)
+ return b})
+ const frames:Frame[]=[]
+ let result='Empate · tiempo agotado',end=Infinity,cmds:Command[]=[],touch=false
+ for(let n=0;n<=LIMIT*HZ;n++){
+ const sensors=bots.map((b,i)=>sense(b,bots[1-i],n/HZ))
+ if(n%3===0)cmds=[ai.decide(sensors[0]),{drive:n<21?.3:1,turn:clamp(sensors[1].angulo*1.25),line:0}]
+ let contact=false
+ world.contactPair(bots[0].collider(0),bots[1].collider(0),m=>{if(m.numSolverContacts())contact=true})
+ frames.push({bots:bots.map((b,i)=>sample(b,sensors[i],cmds[i])),hit:contact&&!touch})
+ touch=contact
+ const out=bots.map(b=>b.translation().y<-.15)
+ if(end===Infinity&&out.some(Boolean)){
+ result=out.every(Boolean)?'Empate · doble salida':out[0]?'Victoria de Oni':'Victoria de Kiro'
+ end=n+21
+ }
+ if(n>=end)break
+ bots.forEach((b,i)=>propel(b,builds[i],cmds[i]))
+ world.step()
+ }
+ return {frames,result}
+ }finally{ai.close();world.free()}
+}

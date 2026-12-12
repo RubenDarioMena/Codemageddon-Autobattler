@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codemageddon: Autobattler · Sumo</title><link rel="icon" href="/mark.svg">
+<script src="/codemirror.min.js"></script></head>
+<body>
+<header>
+ <img src="/mark.svg" width="40" alt=""><div class="brand">CODEMAGEDDON</div><b class="sub">AUTOBATTLER</b>
+ <div class="spacer"></div>
+ <button id="help"><i data-lucide="circle-help"></i><span>Guía rápida</span></button>
+ <button id="sound" aria-label="Sonido" title="Sonido" aria-pressed="false"><i data-lucide="volume-x"></i></button>
+ <button id="full" aria-label="Pantalla completa" title="Pantalla completa"><i data-lucide="maximize"></i></button>
+</header>
+<main>
+<section id="game">
+<div id="arena">
+ <div class="arenahead">
+ <div><small><em></em> ARENA 01</small><h1>Sumo robótico</h1></div>
+ <div class="switch"><button id="physical" aria-pressed="true"><i data-lucide="box"></i>Física</button><button id="scan" aria-pressed="false"><i data-lucide="scan-line"></i>Simulación</button></div>
+ </div>
+ <div id="view"><canvas id="world" aria-label="Arena de sumo 3D"></canvas>
+ <div class="botname" id="kiro">KIRO</div><div class="botname" id="oni">ONI</div>
+ <div id="result" hidden></div></div>
+ <div class="camera"><button id="minus" title="Alejar"><i data-lucide="minus"></i></button><button id="plus" title="Acercar"><i data-lucide="plus"></i></button><button id="home" title="Centrar cámara"><i data-lucide="focus"></i></button></div>
+ <div class="hint"><i data-lucide="mouse"></i> Arrastra para girar</div>
+ <div id="legend" hidden>◈ Centro de masa　┄ Rival　<span>➜ Velocidad</span></div>
+</div>
+<div id="transport">
+ <div class="rail"><output id="clock">00:00.00</output><input aria-label="Línea de tiempo" type="range" min="0" max="1800" value="0" id="time"><output id="duration">00:30.00</output></div>
+ <div class="row">
+ <button id="play" disabled><i data-lucide="play"></i> Ejecutar</button>
+ <button id="reset" title="Reiniciar"><i data-lucide="rotate-ccw"></i></button>
+ <button id="step" title="Avanzar un paso"><i data-lucide="step-forward"></i></button>
+ <select id="speed" aria-label="Velocidad de reproducción"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+ <div class="spacer"></div><span id="status" role="status">Preparando</span>
+ </div>
+</div>
+</section>
+<aside>
+ <nav><button id="program" aria-pressed="true"><i data-lucide="code-xml"></i>Programa</button><button id="workshop" aria-pressed="false"><i data-lucide="wrench"></i>Taller</button></nav>
+ <div class="unit"><div class="avatar"><i data-lucide="bot"></i></div><strong>Kiro</strong><small>TU ROBOT</small><div class="spacer"></div><button id="restore" title="Restaurar programa"><i data-lucide="rotate-ccw"></i></button><button id="api" title="Referencia del programa"><i data-lucide="book-open"></i></button></div>
+ <div id="edit"><div id="source"></div></div>
+ <div id="mechanics" hidden>
+ <h2>Configuración del chasis</h2>
+ <label>Masa <output></output><input type="range" id="mass" min="4" max="16" step=".5"></label>
+ <label>Fuerza del motor <output></output><input type="range" id="power" min="20" max="100" step="2"></label>
+ <label>Agarre <output></output><input type="range" id="grip" min=".3" max="1.4" step=".05"></label>
+ <p id="force"></p><p>Más masa dificulta el empuje del rival, pero reduce la aceleración. El agarre limita la fuerza que llega al suelo.</p>
+ <button id="factory">Restablecer chasis</button>
+ </div>
+ <div id="error" role="alert" hidden></div>
+ <section id="data"><div class="row"><i data-lucide="activity"></i><h2>Telemetría</h2><div class="spacer"></div><span id="hz">20 Hz</span></div>
+ <div id="metrics">
+ <div><i data-lucide="gauge"></i> Velocidad<strong id="velocity"></strong></div>
+ <div><i data-lucide="move-horizontal"></i> Rival<strong id="distance"></strong></div>
+ <div><i data-lucide="circle-dashed"></i> Borde<strong id="edge"></strong></div></div>
+ <div class="row motor">Motor <meter id="motor" min="-1" max="1"></meter><output id="throttle"></output></div>
+ </section>
+</aside>
+</main>
+<dialog id="guide"><button id="close" aria-label="Cerrar"><i data-lucide="x"></i></button><small>ARENA 01 / SUMO</small><h2>Programa a Kiro</h2>
+<p>Haz que Oni caiga de la plataforma antes de 30 s. Pulsa <b>Ejecutar</b> para probar tu programa. Si ambos siguen arriba, hay empate.</p>
+<p>El código se ejecuta 20 veces por segundo. Cada ciclo comienza con variables locales nuevas y motores en reposo.</p>
+<dl>
+<dt>mover(avance, giro)</dt><dd>Dos números entre −1 y 1. Avance positivo para ir al frente, giro positivo hacia la izquierda. La última orden de cada ciclo manda.</dd>
+<dt>angulo</dt><dd>Dirección al rival en radianes respecto al frente. Positiva a la izquierda.</dd>
+<dt>borde · distancia</dt><dd>Metros desde tu centro al borde y al centro del rival.</dd>
+<dt>velocidad · tiempo</dt><dd>Rapidez horizontal en m/s y segundos desde el inicio.</dd>
+</dl>
+<p>Prueba <code>mover(0, 0)</code> o cambia el agarre en el taller. JavaScript y Python guardan programas independientes en este dispositivo. Usa código propio de confianza.</p>
+<p>Arrastra la línea de tiempo para inspeccionar un instante. En Simulación, la flecha de color marca el frente, la amarilla indica velocidad y la línea discontinua une los centros.</p>
+</dialog>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

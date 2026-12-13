@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drones al ataque · Codemageddon</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --accent: #5142b0;
+        --ink: #142537;
+        --pale: #ece9ff;
+        background: #f6f7f9;
+        color: var(--ink);
+        font:
+          16px/1.48 system-ui,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 22px clamp(14px, 3vw, 38px) 28px;
+      }
+      header,
+      nav,
+      .row,
+      footer,
+      label,
+      .output {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .row,
+      footer,
+      label {
+        justify-content: space-between;
+      }
+      header {
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      header span {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      nav {
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 15px 0 23px;
+        border-bottom: 1px solid #d6dee6;
+        padding-bottom: 10px;
+      }
+      button {
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+        border-radius: 7px;
+        color: var(--ink);
+        font: 600 14px system-ui;
+        padding: 9px 11px;
+      }
+      button:hover {
+        background: #e3e8ef;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #459be6;
+        outline-offset: 3px;
+      }
+      button[aria-pressed="true"],
+      #next {
+        background: var(--accent);
+        color: white;
+      }
+      h1 {
+        font-size: clamp(25px, 3vw, 34px);
+        line-height: 1.15;
+        letter-spacing: -0.8px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 0;
+      }
+      #intro {
+        max-width: 86ch;
+        color: #415369;
+        margin-bottom: 20px;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: clamp(16px, 3vw, 30px);
+      }
+      section {
+        min-width: 0;
+      }
+      #diagram {
+        background: #102034;
+        display: block;
+        border-radius: 13px;
+        width: 100%;
+      }
+      #diagram text {
+        font: 600 13px system-ui;
+        fill: #e2edf6;
+      }
+      #panel {
+        background: white;
+        border-radius: 13px;
+        box-shadow: 0 1px 2px #20345612;
+        border: 1px solid #d9e0e7;
+        padding: 16px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0;
+      }
+      #reset,
+      #copy {
+        font-size: 13px;
+        color: var(--accent);
+        padding: 5px;
+      }
+      label {
+        font-size: 14px;
+        margin: 12px 0 0;
+        font-weight: 600;
+      }
+      output,
+      code,
+      pre {
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      }
+      output {
+        color: var(--accent);
+        font-size: 14px;
+      }
+      input {
+        margin: 4px 0 0;
+        accent-color: var(--accent);
+        width: 100%;
+        cursor: pointer;
+      }
+      #quick {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 9px;
+      }
+      #quick button {
+        background: white;
+        border: 1px solid #cdd7df;
+        font-size: 13px;
+        padding: 6px 10px;
+      }
+      pre {
+        font-size: clamp(12px, 1.5vw, 15px);
+        margin: 10px 0 14px;
+        padding: 15px;
+        background: #122336;
+        border-radius: 10px;
+        color: #f3f8ff;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.62;
+      }
+      #explain {
+        font-size: 15px;
+        color: #415369;
+      }
+      .output {
+        align-items: start;
+        display: block;
+        background: var(--pale);
+        color: var(--accent);
+        border-radius: 9px;
+        margin-top: 15px;
+        padding: 12px 14px;
+      }
+      .output code {
+        font-size: 15px;
+        font-weight: bold;
+        white-space: pre-wrap;
+      }
+      .output p {
+        color: var(--ink);
+        font-size: 14px;
+        margin-top: 4px;
+      }
+      #task {
+        font-size: 15px;
+        margin-top: 21px;
+        border-left: 4px solid var(--accent);
+        padding-left: 13px;
+      }
+      footer {
+        margin-top: 19px;
+        color: #4f6075;
+        font-size: 13px;
+      }
+      #note {
+        font-size: 13px;
+        max-width: 70ch;
+      }
+      @media (max-width: 720px) {
+        main {
+          padding: 14px;
+        }
+        article {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          margin: 10px 0 16px;
+        }
+        nav button {
+          font-size: 12px;
+          padding: 7px 8px;
+        }
+        header {
+          font-size: 10px;
+          letter-spacing: 0.7px;
+        }
+        #diagram {
+          max-height: 215px;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+        #intro {
+          margin-bottom: 13px;
+        }
+        #panel {
+          padding: 12px;
+        }
+        pre {
+          font-size: 13px;
+        }
+        #task {
+          margin-top: 14px;
+        }
+      }
+      @media (min-width: 721px) and (max-height: 810px) {
+        main {
+          padding-block: 12px;
+        }
+        nav {
+          margin: 8px 0 13px;
+          padding-bottom: 5px;
+        }
+        h1 {
+          font-size: 26px;
+          margin-bottom: 4px;
+        }
+        #intro {
+          margin-bottom: 12px;
+          font-size: 15px;
+        }
+        #task,
+        footer {
+          margin-top: 12px;
+        }
+        #diagram {
+          max-height: 215px;
+        }
+        #panel {
+          padding: 13px;
+        }
+        pre {
+          margin: 6px 0 10px;
+          padding: 12px;
+        }
+        .output {
+          margin-top: 10px;
+          padding: 9px 11px;
+        }
+      }
+      @media (max-width: 720px) {
+        .output {
+          margin-top: 10px;
+        }
+        #panel {
+          padding-top: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span
+          ><svg width="27" height="24" viewBox="0 0 27 24" fill="currentColor">
+            <path d="M1 2l6 4h13l6-4-2 8 3 3-3 7-7 3v-4h-7v4l-7-3-3-7 3-3z" />
+            <path fill="white" d="M5 10l7 2v4H7zm17 0l-7 2v4h5z" />
+          </svg>
+          Drones al ataque</span
+        ><span id="count"></span>
+      </header>
+      <nav aria-label="Mecánicas"></nav>
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+      <article>
+        <section>
+          <svg
+            id="diagram"
+            viewBox="0 0 420 214"
+            role="img"
+            aria-label="Demostración de la regla"
+          ></svg>
+          <div id="quick"></div>
+          <div id="controls"></div>
+        </section>
+        <section id="panel">
+          <div class="row">
+            <h2>Código propuesto</h2>
+            <button id="copy">Copiar código</button>
+          </div>
+          <pre id="snippet"></pre>
+          <p id="explain"></p>
+          <div class="output" aria-live="polite">
+            <code id="answer"></code>
+            <p id="details"></p>
+          </div>
+        </section>
+      </article>
+      <p id="task"></p>
+      <footer>
+        <span id="note"
+          >Propuesta de modo. Los turnos, el nexo y las funciones de equipo son
+          reglas para experimentar.</span
+        >
+        <div>
+          <button id="reset">Reiniciar</button>
+          <button id="next">Siguiente →</button>
+        </div>
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const mint = "#54efcf",
+        gold = "#ffc665",
+        coral = "#ff796a",
+        blue = "#75baff";
+      const num = (v) => Number(v.toFixed(2));
+      function text(
+        x,
+        y,
+        value,
+        color = "#e2edf6",
+        size = 13,
+        anchor = "middle",
+      ) {
+        return (
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" text-anchor="' +
+          anchor +
+          '" style="fill:' +
+          color +
+          ";font-size:" +
+          size +
+          'px">' +
+          value +
+          "</text>"
+        );
+      }
+      function line(x1, y1, x2, y2, color, w = 2, dash = "") {
+        return (
+          '<line x1="' +
+          x1 +
+          '" y1="' +
+          y1 +
+          '" x2="' +
+          x2 +
+          '" y2="' +
+          y2 +
+          '" stroke="' +
+          color +
+          '" stroke-width="' +
+          w +
+          '" stroke-dasharray="' +
+          dash +
+          '"/>'
+        );
+      }
+      function dot(x, y, r, color, stroke = "none") {
+        return (
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="' +
+          r +
+          '" fill="' +
+          color +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="1.5"/>'
+        );
+      }
+      function rect(x, y, w, h, c, r = 3) {
+        return (
+          '<rect x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="' +
+          w +
+          '" height="' +
+          h +
+          '" fill="' +
+          c +
+          '" rx="' +
+          r +
+          '"/>'
+        );
+      }
+      function group(x, y, r, inner) {
+        return (
+          '<g transform="translate(' +
+          x +
+          " " +
+          y +
+          ") rotate(" +
+          r +
+          ')">' +
+          inner +
+          "</g>"
+        );
+      }
+      function output(svg, answer, detail) {
+        $("diagram").innerHTML = svg;
+        $("answer").textContent = answer;
+        $("details").textContent = detail;
+      }
+      function drone(x, y, color = mint) {
+        let bits = "";
+        for (let dx of [-11, 11])
+          for (let dy of [-8, 8])
+            bits +=
+              line(0, 0, dx, dy, color, 3) + dot(dx, dy, 6, "#102034", color);
+        return group(
+          x,
+          y,
+          0,
+          bits + rect(-7, -7, 14, 14, color, 4) + dot(0, 0, 3, "#102034"),
+        );
+      }
+      function nexus(x, c, label) {
+        return (
+          dot(x, 107, 31, "none", c) +
+          dot(x, 107, 24, "#223c57", c) +
+          group(x, 107, 45, rect(-11, -11, 22, 22, c, 3)) +
+          text(x, 166, label, c)
+        );
+      }
+      function arena() {
+        return (
+          line(210, 12, 210, 202, "#5c7897", 1, "5 4") +
+          nexus(53, mint, "Tu nexo") +
+          nexus(367, coral, "Rival")
+        );
+      }
+      const lessons = [
+        {
+          tab: "Anotar",
+          title: "Lleva una chispa al nexo rival",
+          intro:
+            "Dos equipos compiten en una arena. Toca el nexo rival con una chispa para quitarle un punto. El primer equipo que baja el marcador rival de cinco a cero gana. Empieza con un solo dron.",
+          params: [
+            ["Chispas a bordo", 0, 1, 1, 0, ""],
+            ["Casillas hasta el nexo rival", 0, 6, 1, 4, ""],
+          ],
+          code: "if (carga === 0) {\n  irAlCargador();\n} else if (faltan === 0) {\n  anotar();\n} else {\n  irAlNexoRival();\n}",
+          explain:
+            "=== comprueba si dos valores son iguales. Primero necesitas una chispa. Con ella, avanza hasta que falten cero casillas. Al anotar, el dron queda vacío.",
+          task: "Coloca al dron en el nexo sin carga. Observa la orden. Dale una chispa sin moverlo y comprueba qué condición cambia.",
+          draw(c, n) {
+            const x = 367 - 43 * n;
+            output(
+              arena() +
+                text(210, 28, "Una chispa = un punto", gold) +
+                line(x, 107, c ? 367 : 53, 107, gold, 2, "5 3") +
+                drone(x, 107) +
+                (c ? dot(x, 78, 5, gold) : "") +
+                text(210, 196, c ? "Chispa a bordo" : "Sin chispa", gold),
+              !c ? "irAlCargador()" : n ? "irAlNexoRival()" : "anotar()",
+              !c
+                ? "Vuelve a tu nexo para recoger una chispa."
+                : n
+                  ? "Lleva la chispa al otro lado."
+                  : "¡Punto! El marcador rival baja de cinco a cuatro.",
+            );
+          },
+        },
+        {
+          tab: "Interceptar",
+          title: "Decide cuándo volver a defender",
+          intro:
+            "Un rival lleva una chispa hacia tu nexo. Al tocarlo dentro de tu mitad, la chispa vuelve al centro del tablero. Elige cuándo abandonar tu propia carrera para interceptarlo.",
+          params: [
+            ["Casillas del visitante a tu nexo", 1, 7, 1, 2, ""],
+            ["Chispas del visitante", 0, 1, 1, 1, ""],
+          ],
+          code: "if (traeChispa && casillas <= 3) {\n  interceptar();\n} else {\n  seguirRuta();\n}",
+          explain:
+            "traeChispa es verdadero si el visitante lleva una chispa. && obliga a que también se cumpla la distancia. Así evitas que un rival vacío distraiga al defensor.",
+          task: "Deja al visitante a dos casillas de tu nexo y quítale su chispa. ¿Cuántas casillas de margen te conviene conceder?",
+          draw(n, c) {
+            const x = 53 + n * 41,
+              block = c && n <= 3;
+            output(
+              arena() +
+                line(176, 40, 176, 174, gold, 2, "5 4") +
+                text(176, 28, "3 casillas", gold) +
+                drone(x, 107, coral) +
+                (c ? dot(x, 81, 5, gold) : "") +
+                line(
+                  192,
+                  148,
+                  block ? x : 312,
+                  block ? 107 : 148,
+                  mint,
+                  2,
+                  "4 4",
+                ) +
+                drone(192, 148),
+              block ? "interceptar()" : "seguirRuta()",
+              block
+                ? "Hay una chispa rival dentro de la zona."
+                : !c
+                  ? "Sin chispa no puede marcar."
+                  : "Sigue tu ruta mientras esté lejos.",
+            );
+          },
+        },
+        {
+          tab: "Roles",
+          title: "Reparte cuatro drones sin dar cuatro órdenes",
+          intro:
+            "Cada dron recibe el mismo programa y un número id de 0 a 3. Decide cuántos se quedan en casa y cuántos salen a buscar puntos.",
+          params: [
+            ["Defensores necesarios", 0, 4, 1, 1, ""],
+            ["Dron que estás leyendo", 0, 3, 1, 2, ""],
+          ],
+          code: "if (id < defensores) {\n  protegerNexo();\n} else {\n  transportarChispa();\n}",
+          explain:
+            "Los identificadores empiezan en cero. Si defensores vale 2, los drones 0 y 1 se quedan y los otros dos salen. Un mismo programa produce tareas diferentes.",
+          task: "Consigue dos defensores y dos corredores. Selecciona el último defensor y luego el primer corredor. ¿Qué valor separa ambos grupos?",
+          draw(d, id) {
+            let svg =
+              arena() +
+              text(124, 22, "Defensa", mint) +
+              text(290, 22, "Carrera", gold);
+            for (let i = 0; i < 4; i++) {
+              const x = i < d ? 128 : 287,
+                y = 50 + i * 39;
+              svg +=
+                (id === i ? dot(x, y, 19, "none", "white") : "") +
+                drone(x, y, i < d ? mint : gold) +
+                text(x + (i < d ? 32 : -32), y + 4, i);
+            }
+            output(
+              svg,
+              id < d ? "protegerNexo()" : "transportarChispa()",
+              "Dron " +
+                id +
+                " · " +
+                d +
+                " en defensa y " +
+                (4 - d) +
+                " en carrera." +
+                (d === 4
+                  ? " Nadie podrá anotar."
+                  : d === 0
+                    ? " El nexo queda libre."
+                    : ""),
+            );
+          },
+        },
+        {
+          tab: "Energía",
+          title: "Vuelve con batería de sobra",
+          intro:
+            "Cada casilla de vuelo gasta dos unidades de batería. Calcula cuánto cuesta volver a la base. Reserva cuatro unidades para no quedarte parado.",
+          params: [
+            ["Batería", 0, 30, 1, 16, ""],
+            ["Casillas hasta casa", 1, 10, 1, 6, ""],
+          ],
+          code: "const coste = casa * 2;\nif (bateria <= coste + 4) {\n  regresar();\n} else {\n  continuar();\n}",
+          explain:
+            "La regla cambia según la distancia. Si queda justo el coste de regreso más cuatro, vuelve ahora. Si estás demasiado lejos, la orden de volver por sí sola no garantiza la llegada.",
+          task: "Con 16 unidades, compara cinco y seis casillas hasta casa. Después sube a nueve. Detecta cuándo el regreso ya no es posible.",
+          draw(b, n) {
+            const cost = n * 2,
+              x = 53 + n * 31;
+            let svg =
+              nexus(53, mint, "Casa") +
+              line(53, 107, x, 107, mint, 2, "4 4") +
+              text(210, 36, "Energía para volver · " + cost, gold, 16);
+            for (let j = 1; j < n; j++) svg += dot(53 + 31 * j, 107, 3, mint);
+            output(
+              svg +
+                drone(x, 107) +
+                rect(83, 183, 254, 12, "#354b63") +
+                rect(83, 183, (254 * b) / 30, 12, b >= cost ? mint : coral),
+              b <= cost + 4 ? "regresar()" : "continuar()",
+              b < cost
+                ? "Faltan " + (cost - b) + " unidades. La orden llegó tarde."
+                : "Si vuelves ahora te quedarán " + (b - cost) + " unidades.",
+            );
+          },
+        },
+        {
+          tab: "Doble toque",
+          title: "Sincroniza la llegada de dos compañeros",
+          intro:
+            "Variante final. Para marcar, dos drones cargados deben tocar el nexo rival en el mismo turno. Cada uno recorre una casilla por turno. Haz esperar al que va delante.",
+          params: [
+            ["Casillas que me faltan", 0, 7, 1, 2, ""],
+            ["Casillas que le faltan a mi compañero", 0, 7, 1, 5, ""],
+          ],
+          code: "if (yo === 0 && socio === 0) {\n  anotarJuntos();\n} else if (yo < socio) {\n  esperar();\n} else {\n  avanzar();\n}",
+          explain:
+            "Cada compañero ejecuta la misma regla desde su punto de vista. Cuando quedan las mismas casillas, avanzan al mismo tiempo. Si ya llegaron los dos, anotan.",
+          task: "Empieza en 2 y 5. Reduce solo al que va detrás hasta empatar a 2. A partir de ahí baja ambos controles juntos. ¿Quién tuvo que esperar?",
+          draw(a, b) {
+            const x = 367 - a * 42,
+              y = 367 - b * 42;
+            output(
+              nexus(367, coral, "Rival") +
+                text(210, 25, "Llegada coordinada", gold, 15) +
+                line(x, 72, 367, 105, mint, 2, "4 4") +
+                line(y, 142, 367, 109, gold, 2, "4 4") +
+                drone(x, 72) +
+                drone(y, 142, gold) +
+                text(x, 51, "Yo", mint) +
+                text(y, 186, "Socio", gold),
+              a + b === 0
+                ? "anotarJuntos()"
+                : a < b
+                  ? "esperar()"
+                  : "avanzar()",
+              a + b === 0
+                ? "Los dos llegaron en el mismo turno. Punto para el equipo."
+                : a < b
+                  ? "Vas delante. Espera " + (b - a) + " turnos."
+                  : a === b
+                    ? "Están a la par. Ambos avanzan."
+                    : "Tu compañero te espera. Avanza para alcanzarlo.",
+            );
+          },
+        },
+      ];
+
+      let selected = 0;
+      const nav = document.querySelector("nav");
+      lessons.forEach((lesson, i) => {
+        const b = document.createElement("button");
+        b.textContent = i + 1 + "  " + lesson.tab;
+        b.onclick = () => openLesson(i);
+        nav.append(b);
+      });
+      function openLesson(i) {
+        selected = i;
+        const l = lessons[i];
+        Array.from(nav.children).forEach((b, k) =>
+          b.setAttribute("aria-pressed", String(k === i)),
+        );
+        $("count").textContent = "Práctica " + (i + 1) + " / " + lessons.length;
+        $("title").textContent = l.title;
+        $("intro").textContent = l.intro;
+        $("explain").textContent = l.explain;
+        $("snippet").textContent = l.code;
+        $("task").innerHTML = "<b>Prueba esto. </b>" + l.task;
+        $("copy").textContent = "Copiar código";
+        $("controls").replaceChildren();
+        $("quick").replaceChildren();
+        const sliders = l.params.map(
+          ([name, min, max, step, value, unit], j) => {
+            const input = document.createElement("input");
+            input.type = "range";
+            input.id = "s" + j;
+            Object.assign(input, { min, max, step, value });
+            const label = document.createElement("label");
+            label.htmlFor = input.id;
+            label.innerHTML = name + '<output id="v' + j + '"></output>';
+            $("controls").append(label, input);
+            input.oninput = show;
+            return input;
+          },
+        );
+        function show() {
+          const values = sliders.map((slider, j) => {
+            $("v" + j).textContent = slider.value + l.params[j][5];
+            return slider.valueAsNumber;
+          });
+          l.draw(...values);
+        }
+        for (const [name, values] of l.presets || []) {
+          const btn = document.createElement("button");
+          btn.textContent = name;
+          btn.onclick = () => {
+            values.forEach((v, j) => (sliders[j].value = v));
+            show();
+          };
+          $("quick").append(btn);
+        }
+        $("next").textContent =
+          i === lessons.length - 1 ? "Volver al inicio" : "Siguiente →";
+        show();
+      }
+      $("reset").onclick = () => openLesson(selected);
+      $("next").onclick = () => {
+        openLesson((selected + 1) % lessons.length);
+        window.scrollTo(0, 0);
+      };
+      $("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("snippet").textContent);
+          $("copy").textContent = "Copiado";
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents($("snippet"));
+          const sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          $("copy").textContent = "Seleccionado · copia el texto";
+        }
+      };
+      openLesson(0);
+    </script>
+  </body>
+</html>

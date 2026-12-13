@@ -56,3 +56,35 @@ assert.throws(() => slots([...both, fn(4, 0)], 0), /sitio/);
 console.log(
   "OK · exhibición en JS y Python, cambio de ganador, reservas globales, desplazamiento y F6",
 );
+
+import { readFileSync } from "node:fs";
+import { changes, decisionAt, describeAngle } from "./src/decisions";
+assert.equal(describeAngle(Math.PI / 2), "90° izq.");
+assert.equal(describeAngle(-Math.PI / 2), "90° der.");
+assert.equal(describeAngle(0), "De frente");
+assert.equal(describeAngle(Math.PI), "Detrás");
+assert.equal(decisionAt(44), 42);
+assert.deepEqual(changes(final, 0).slice(0, 3), [0, 30, 99]);
+assert.deepEqual(changes(final, 1).slice(0, 3), [0, 108, 150]);
+for (const [tick, frame] of final.frames.entries()) {
+  frame.bots.forEach((b, i) => {
+    const sampled = final.frames[decisionAt(tick)].bots[i];
+    assert.deepEqual(
+      [b.line, b.drive, b.turn],
+      [sampled.line, sampled.drive, sampled.turn],
+    );
+  });
+}
+const sumo = readFileSync(
+  new URL("./guias/sumo.html", import.meta.url),
+  "utf8",
+);
+const examples = [...sumo.matchAll(/^\s*code: ("[^"\n]+"),/gm)].map((m) =>
+  JSON.parse(m[1]),
+);
+assert.equal(examples.length, 6);
+for (const code of examples) {
+  const match = duel({ ...exhibition(), code });
+  assert(match.frames.every((f) => f.bots[0].line > 0));
+}
+console.log("OK · lecturas a 20 Hz, cambios de línea y seis ejemplos de sumo");

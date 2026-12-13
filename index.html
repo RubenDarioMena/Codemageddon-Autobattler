@@ -102,6 +102,9 @@
               <option value="2">2×</option>
               <option value="4">4×</option>
             </select>
+            <button id="learn" title="Guías interactivas">
+              <i data-lucide="book-open"></i> Guías
+            </button>
             <div class="spacer"></div>
             <span id="status" role="status">Preparando</span>
           </div>
@@ -180,26 +183,58 @@
             <div class="spacer"></div>
             <span id="hz">20 Hz</span>
           </div>
-          <div id="metrics">
-            <div>
-              <i data-lucide="gauge"></i> Velocidad<strong
-                id="velocity"
-              ></strong>
-            </div>
-            <div>
-              <i data-lucide="move-horizontal"></i> Rival<strong
-                id="distance"
-              ></strong>
-            </div>
-            <div>
-              <i data-lucide="circle-dashed"></i> Borde<strong
-                id="edge"
-              ></strong>
+          <div id="readings">
+            <button
+              id="bearing"
+              title="Aprender a leer angulo"
+              aria-label="Aprender a leer angulo"
+            >
+              <svg viewBox="-45 -45 90 90" aria-hidden="true">
+                <circle r="34" stroke="#476176" fill="#0a1520" />
+                <path
+                  d="M-34 0H34 M0 -34V34"
+                  stroke="#334351"
+                  stroke-dasharray="3 3"
+                />
+                <path d="M0 -10V-34" stroke="currentColor" stroke-width="2" />
+                <path id="arc" stroke="#ffc464" stroke-width="3" fill="none" />
+                <g id="ray">
+                  <path
+                    d="M0 -9V-32"
+                    stroke="#ffc464"
+                    stroke-width="1.6"
+                    stroke-dasharray="3 2"
+                  />
+                  <circle cy="-34" r="5" fill="#ffc464" />
+                </g>
+                <path d="M0 -10L8 8L0 5L-8 8Z" fill="currentColor" />
+              </svg>
+            </button>
+            <div id="values">
+              <div><span>angulo</span><strong id="bearingRad"></strong></div>
+              <div><span>Rival</span><strong id="side"></strong></div>
+              <div><span>distancia</span><strong id="distance"></strong></div>
+              <div><span>borde</span><strong id="edge"></strong></div>
+              <div><span>velocidad</span><strong id="velocity"></strong></div>
+              <div><span>centro</span><strong id="center"></strong></div>
             </div>
           </div>
-          <div class="row motor">
-            Motor <meter id="motor" min="0" max="1"></meter
-            ><output id="throttle"></output>
+          <div class="row" id="instruction">
+            <button
+              id="backLine"
+              title="Cambio de línea anterior"
+              aria-label="Cambio de línea anterior"
+            >
+              ‹
+            </button>
+            <button id="locate" title="Mostrar la orden en el editor"></button>
+            <button
+              id="nextLine"
+              title="Cambio de línea siguiente"
+              aria-label="Cambio de línea siguiente"
+            >
+              ›
+            </button>
           </div>
         </section>
       </aside>
@@ -246,9 +281,19 @@
         </div>
       </form>
     </dialog>
+    <dialog id="lessons" aria-label="Guías interactivas">
+      <div class="row">
+        <button data-mode="sumo">Sumo</button
+        ><button data-mode="carreras">Carreras</button
+        ><button data-mode="drones">Drones</button>
+        <div class="spacer"></div>
+        <button id="dismiss" aria-label="Cerrar guías">✕</button>
+      </div>
+      <iframe id="lesson" title="Práctica de programación"></iframe>
+    </dialog>
     <dialog id="guide">
       <button id="close" aria-label="Cerrar"><i data-lucide="x"></i></button
-      ><small>ARENA 01 / SUMO</small>
+      ><small>ARENA 02 / SUMO</small>
       <h2>Kiro y Oni</h2>
       <p>
         Programa a cualquiera de los dos para sacar al otro de la plataforma
@@ -261,6 +306,12 @@
         El código se ejecuta 20 veces por segundo. Cada ciclo comienza con
         variables locales nuevas y motores en reposo.
       </p>
+      <p>
+        En telemetría, la flecha mira siempre al frente y el punto indica al
+        rival. Pulsa ‹ o › para ir al cambio anterior o siguiente de la línea
+        que llamó a mover. Las lecturas son las de esa decisión, que dura tres
+        pasos físicos.
+      </p>
       <dl>
         <dt>mover(avance, giro)</dt>
         <dd>
@@ -269,8 +320,9 @@
         </dd>
         <dt>angulo</dt>
         <dd>
-          Dirección al rival en radianes respecto al frente. Positiva a la
-          izquierda.
+          Desde el robot, el frente vale 0. A la izquierda el valor es positivo
+          y a la derecha es negativo. Un cuarto de vuelta son 1,57 radianes.
+          <button id="explain">Practicar con un dibujo →</button>
         </dd>
         <dt>centro</dt>
         <dd>Ángulo hacia el centro de la arena en radianes.</dd>

@@ -6,13 +6,33 @@ Programa a ambos pilotos para disputar un duelo en una plataforma de cartón. Ti
 
 ![Kiro y Oni en la arena de cartón](docs/arena.png)
 
+## Guías interactivas
+
+Abre **Guías** en la barra de reproducción. El duelo se pausa y conserva la posición de la cámara. La brújula abre directamente la práctica de ángulo. También puedes descargar cada HTML y abrirlo por separado.
+
+| Guía | Prácticas |
+|---|---|
+| [Sumo robótico](guias/sumo.html) | Ángulo, alineación, intensidad de giro, regreso al centro, finta y ritmo. Los ejemplos usan el JavaScript del juego. |
+| [Carreras programadas](guias/carreras.html) | Frenada, rebufo, adelantamiento, neumáticos y daño frontal. La forma del capó ilustra una regla de velocidad según el daño. |
+| [Drones al ataque](guias/drones.html) | Puntuación en el nexo, intercepción, reparto de roles, reserva de batería y llegada coordinada. |
+
+Cada práctica representa una decisión con lecturas que puedes modificar. Carreras y drones son propuestas de diseño con pseudocódigo. El simulador 3D sigue centrado en sumo.
+
+![Cómo cambia el ángulo cuando gira Kiro](docs/angulo.png)
+
 ## Primera partida
 
 1. Con Node.js 24 y npm, ejecuta `npm ci` y después `npm run dev`. Abre la dirección local que indica Vite en un navegador con WebGL 2.
 2. Pulsa **Ejecutar**. La vista **Cine** sigue el punto medio entre los robots. **Mesa** muestra todo el disco. **Simulación** enseña orientación, centros de masa y velocidades. Las tres reproducen los mismos pasos de Rapier.
-3. Pausa cerca de los 6 segundos. Arrastra la línea de tiempo y alterna entre las pestañas de Kiro y Oni. La línea iluminada corresponde a la última orden de cada piloto. El taller ajusta masa, fuerza de motor y agarre para el robot seleccionado.
+3. Selecciona Kiro y pulsa dos veces **›** bajo los sensores desde el inicio del programa de ejemplo. A los 1,65 s, el rival está a 1,59 m y el borde a 2,13 m. Se cumplen las dos condiciones de la finta. La línea 6 pide `mover(-1, -1)`. Pulsa la orden para localizarla. Las flechas saltan entre cambios de línea y se adaptan al piloto y al programa seleccionados. El taller ajusta masa, fuerza de motor y agarre para el robot seleccionado.
 4. Kiro (7 kg) entra en diagonal y pivota marcha atrás cuando el rival está cerca del borde junto a él. Oni (10 kg) alterna el empuje con una retirada y recupera el centro si pierde contacto junto al límite. Ambos programas son editables. Prueba a cambiar el umbral de 2,2 m o la duración de los ciclos de Oni.
 5. Abre el botón de ajustes de la botonera gris para cambiar el lenguaje, tamaño y vista del editor. El navegador conserva un documento por piloto y lenguaje si tiene almacenamiento disponible. Los programas anteriores del prototipo 01 permanecen en sus claves originales. Los parámetros del taller se reinician al recargar.
+
+## Cómo leer la repetición
+
+El reloj de la arena indica el fotograma físico. El de telemetría marca cuándo se leyeron los sensores para la última decisión. Por ejemplo, a los 0,73 s la orden activa aún usa los valores de los 0,70 s. Se calcula una decisión cada tres pasos físicos. Las lecturas y la última llamada a `mover` de ese ciclo se seleccionan del mismo fotograma, incluso al retroceder.
+
+El frente de la brújula siempre apunta arriba y el punto amarillo marca al rival. La cámara de Cine puede girar sin alterar el ángulo. Para ver el terreno completo, cambia a Mesa sin salir del fotograma.
 
 ## Biblioteca de funciones
 

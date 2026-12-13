@@ -4,7 +4,14 @@ import * as lezer from "@lezer/python";
 import { crearPython, preludio } from "../vendor/lenguaje/index.js";
 import { crearInterprete } from "../vendor/interprete/index.js";
 
-import { HZ, LIMIT, radius, type Build, type Job } from "./config";
+import {
+  DECISION_STEP,
+  HZ,
+  LIMIT,
+  radius,
+  type Build,
+  type Job,
+} from "./config";
 export * from "./config";
 export const ready = R.init();
 const clamp = (x: number, limit = 1) => Math.max(-limit, Math.min(limit, x));
@@ -176,7 +183,7 @@ export function duel(job: Job): Run {
       touch = false;
     for (let n = 0; n <= LIMIT * HZ; n++) {
       const sensors = bots.map((b, i) => sense(b, bots[1 - i], n / HZ));
-      if (n % 3 === 0)
+      if (n % DECISION_STEP === 0)
         cmds = [
           ai.decide(sensors[0]),
           rival

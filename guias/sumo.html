@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sumo robótico · Codemageddon</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --accent: #006d63;
+        --ink: #142537;
+        --pale: #e0f5ef;
+        background: #f6f7f9;
+        color: var(--ink);
+        font:
+          16px/1.48 system-ui,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 22px clamp(14px, 3vw, 38px) 28px;
+      }
+      header,
+      nav,
+      .row,
+      footer,
+      label,
+      .output {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .row,
+      footer,
+      label {
+        justify-content: space-between;
+      }
+      header {
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      header span {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      nav {
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 15px 0 23px;
+        border-bottom: 1px solid #d6dee6;
+        padding-bottom: 10px;
+      }
+      button {
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+        border-radius: 7px;
+        color: var(--ink);
+        font: 600 14px system-ui;
+        padding: 9px 11px;
+      }
+      button:hover {
+        background: #e3e8ef;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #459be6;
+        outline-offset: 3px;
+      }
+      button[aria-pressed="true"],
+      #next {
+        background: var(--accent);
+        color: white;
+      }
+      h1 {
+        font-size: clamp(25px, 3vw, 34px);
+        line-height: 1.15;
+        letter-spacing: -0.8px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 0;
+      }
+      #intro {
+        max-width: 86ch;
+        color: #415369;
+        margin-bottom: 20px;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: clamp(16px, 3vw, 30px);
+      }
+      section {
+        min-width: 0;
+      }
+      #diagram {
+        background: #102034;
+        display: block;
+        border-radius: 13px;
+        width: 100%;
+      }
+      #diagram text {
+        font: 600 13px system-ui;
+        fill: #e2edf6;
+      }
+      #panel {
+        background: white;
+        border-radius: 13px;
+        box-shadow: 0 1px 2px #20345612;
+        border: 1px solid #d9e0e7;
+        padding: 16px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0;
+      }
+      #reset,
+      #copy {
+        font-size: 13px;
+        color: var(--accent);
+        padding: 5px;
+      }
+      label {
+        font-size: 14px;
+        margin: 12px 0 0;
+        font-weight: 600;
+      }
+      output,
+      code,
+      pre {
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      }
+      output {
+        color: var(--accent);
+        font-size: 14px;
+      }
+      input {
+        margin: 4px 0 0;
+        accent-color: var(--accent);
+        width: 100%;
+        cursor: pointer;
+      }
+      #quick {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 9px;
+      }
+      #quick button {
+        background: white;
+        border: 1px solid #cdd7df;
+        font-size: 13px;
+        padding: 6px 10px;
+      }
+      pre {
+        font-size: clamp(12px, 1.5vw, 15px);
+        margin: 10px 0 14px;
+        padding: 15px;
+        background: #122336;
+        border-radius: 10px;
+        color: #f3f8ff;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.62;
+      }
+      #explain {
+        font-size: 15px;
+        color: #415369;
+      }
+      .output {
+        align-items: start;
+        display: block;
+        background: var(--pale);
+        color: var(--accent);
+        border-radius: 9px;
+        margin-top: 15px;
+        padding: 12px 14px;
+      }
+      .output code {
+        font-size: 15px;
+        font-weight: bold;
+        white-space: pre-wrap;
+      }
+      .output p {
+        color: var(--ink);
+        font-size: 14px;
+        margin-top: 4px;
+      }
+      #task {
+        font-size: 15px;
+        margin-top: 21px;
+        border-left: 4px solid var(--accent);
+        padding-left: 13px;
+      }
+      footer {
+        margin-top: 19px;
+        color: #4f6075;
+        font-size: 13px;
+      }
+      #note {
+        font-size: 13px;
+        max-width: 70ch;
+      }
+      @media (max-width: 720px) {
+        main {
+          padding: 14px;
+        }
+        article {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          margin: 10px 0 16px;
+        }
+        nav button {
+          font-size: 12px;
+          padding: 7px 8px;
+        }
+        header {
+          font-size: 10px;
+          letter-spacing: 0.7px;
+        }
+        #diagram {
+          max-height: 215px;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+        #intro {
+          margin-bottom: 13px;
+        }
+        #panel {
+          padding: 12px;
+        }
+        pre {
+          font-size: 13px;
+        }
+        #task {
+          margin-top: 14px;
+        }
+      }
+      @media (min-width: 721px) and (max-height: 810px) {
+        main {
+          padding-block: 12px;
+        }
+        nav {
+          margin: 8px 0 13px;
+          padding-bottom: 5px;
+        }
+        h1 {
+          font-size: 26px;
+          margin-bottom: 4px;
+        }
+        #intro {
+          margin-bottom: 12px;
+          font-size: 15px;
+        }
+        #task,
+        footer {
+          margin-top: 12px;
+        }
+        #diagram {
+          max-height: 215px;
+        }
+        #panel {
+          padding: 13px;
+        }
+        pre {
+          margin: 6px 0 10px;
+          padding: 12px;
+        }
+        .output {
+          margin-top: 10px;
+          padding: 9px 11px;
+        }
+      }
+      @media (max-width: 720px) {
+        .output {
+          margin-top: 10px;
+        }
+        #panel {
+          padding-top: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span
+          ><svg width="27" height="24" viewBox="0 0 27 24" fill="currentColor">
+            <path d="M1 2l6 4h13l6-4-2 8 3 3-3 7-7 3v-4h-7v4l-7-3-3-7 3-3z" />
+            <path fill="white" d="M5 10l7 2v4H7zm17 0l-7 2v4h5z" />
+          </svg>
+          Sumo robótico</span
+        ><span id="count"></span>
+      </header>
+      <nav aria-label="Mecánicas"></nav>
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+      <article>
+        <section>
+          <svg
+            id="diagram"
+            viewBox="0 0 420 214"
+            role="img"
+            aria-label="Demostración de la regla"
+          ></svg>
+          <div id="quick"></div>
+          <div id="controls"></div>
+        </section>
+        <section id="panel">
+          <div class="row">
+            <h2>JavaScript · Sumo</h2>
+            <button id="copy">Copiar código</button>
+          </div>
+          <pre id="snippet"></pre>
+          <p id="explain"></p>
+          <div class="output" aria-live="polite">
+            <code id="answer"></code>
+            <p id="details"></p>
+          </div>
+        </section>
+      </article>
+      <p id="task"></p>
+      <footer>
+        <span id="note"
+          >Puedes usar el código en Kiro u Oni. Las viñetas ilustran una
+          decisión, sin simular el movimiento completo.</span
+        >
+        <div>
+          <button id="reset">Reiniciar</button>
+          <button id="next">Siguiente →</button>
+        </div>
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const mint = "#54efcf",
+        gold = "#ffc665",
+        coral = "#ff796a",
+        blue = "#75baff";
+      const num = (v) => Number(v.toFixed(2));
+      function text(
+        x,
+        y,
+        value,
+        color = "#e2edf6",
+        size = 13,
+        anchor = "middle",
+      ) {
+        return (
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" text-anchor="' +
+          anchor +
+          '" style="fill:' +
+          color +
+          ";font-size:" +
+          size +
+          'px">' +
+          value +
+          "</text>"
+        );
+      }
+      function line(x1, y1, x2, y2, color, w = 2, dash = "") {
+        return (
+          '<line x1="' +
+          x1 +
+          '" y1="' +
+          y1 +
+          '" x2="' +
+          x2 +
+          '" y2="' +
+          y2 +
+          '" stroke="' +
+          color +
+          '" stroke-width="' +
+          w +
+          '" stroke-dasharray="' +
+          dash +
+          '"/>'
+        );
+      }
+      function dot(x, y, r, color, stroke = "none") {
+        return (
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="' +
+          r +
+          '" fill="' +
+          color +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="1.5"/>'
+        );
+      }
+      function rect(x, y, w, h, c, r = 3) {
+        return (
+          '<rect x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="' +
+          w +
+          '" height="' +
+          h +
+          '" fill="' +
+          c +
+          '" rx="' +
+          r +
+          '"/>'
+        );
+      }
+      function group(x, y, r, inner) {
+        return (
+          '<g transform="translate(' +
+          x +
+          " " +
+          y +
+          ") rotate(" +
+          r +
+          ')">' +
+          inner +
+          "</g>"
+        );
+      }
+      function output(svg, answer, detail) {
+        $("diagram").innerHTML = svg;
+        $("answer").textContent = answer;
+        $("details").textContent = detail;
+      }
+      const rad = Math.PI / 180;
+      const clamp = (v) => Math.max(-1, Math.min(1, v));
+      function bot(x, y, r, c = mint) {
+        return group(
+          x,
+          y,
+          r,
+          rect(-17, -10, 34, 21, "#050d19", 5) +
+            rect(-13, -15, 26, 30, c, 6) +
+            rect(-10, -10, 20, 9, "#18273b", 3) +
+            rect(-6, -8, 4, 4, "white") +
+            rect(2, -8, 4, 4, "white") +
+            '<path d="M0 -25L-6 -18H6Z" fill="' +
+            c +
+            '"/>',
+        );
+      }
+      function ring(x = 210, y = 107) {
+        return (
+          dot(x, y, 96, "#1d344c", "#53708b") +
+          dot(x, y, 85, "none", "#67829b") +
+          dot(x, y, 22, "none", "#47617a")
+        );
+      }
+      function bearing(a, heading = 0) {
+        const dx = -Math.sin(a),
+          dy = -Math.cos(a);
+        const sector =
+          '<path d="M0 -37 A37 37 0 0 ' +
+          (a > 0 ? 0 : 1) +
+          " " +
+          37 * dx +
+          " " +
+          37 * dy +
+          '" fill="none" stroke="' +
+          gold +
+          '" stroke-width="4"/>';
+        return (
+          ring(110) +
+          group(
+            110,
+            107,
+            -heading,
+            line(0, 0, 0, -82, mint, 2, "5 4") +
+              line(0, 0, 76 * dx, 76 * dy, gold, 2) +
+              sector +
+              bot(0, 0, 0) +
+              bot(76 * dx, 76 * dy, 180 - heading, coral),
+          ) +
+          text(231, 51, "angulo", mint, 15, "start") +
+          text(
+            231,
+            88,
+            (a > 0 ? "+" : "") + num(a) + " rad",
+            gold,
+            26,
+            "start",
+          ) +
+          text(
+            231,
+            115,
+            Math.round(Math.abs(a) / rad) +
+              "° " +
+              (Math.abs(a) < 0.001
+                ? "al frente"
+                : Math.abs(a) > 3.14
+                  ? "detrás"
+                  : a > 0
+                    ? "a la izquierda"
+                    : "a la derecha"),
+            "white",
+            14,
+            "start",
+          ) +
+          line(232, 152, 256, 152, mint, 2, "4 3") +
+          text(268, 156, "Frente de Kiro", mint, 12, "start") +
+          line(232, 176, 256, 176, gold) +
+          text(268, 180, "Hacia Oni", gold, 12, "start")
+        );
+      }
+      function result(svg, v, w, reason) {
+        output(
+          svg,
+          "mover(" + num(clamp(v)) + ", " + num(clamp(w)) + ")",
+          reason,
+        );
+      }
+      const lessons = [
+        {
+          tab: "Ángulo",
+          title: "¿Dónde está Oni visto desde Kiro?",
+          intro:
+            "Imagina que estás sentado dentro de Kiro. Mira al frente. angulo es lo que tendrías que girar para mirar a Oni. A tu izquierda es positivo y a tu derecha es negativo. La cámara puede mirar desde cualquier lado.",
+          params: [
+            ["Posición de Oni (0° arriba)", -180, 180, 5, 45, "°"],
+            ["Frente de Kiro (0° arriba)", -180, 180, 5, 0, "°"],
+          ],
+          presets: [
+            ["Izquierda", [90, 0]],
+            ["Frente", [0, 0]],
+            ["Derecha", [-90, 0]],
+            ["Detrás", [180, 0]],
+          ],
+          code: "// Gira en el sitio\nmover(0, angulo);",
+          explain:
+            "El juego mide en radianes. De frente vale 0. Un cuarto de vuelta son 90° o 1,57 rad. Detrás son ±3,14 rad. En mover(0, angulo), el 0 detiene el avance. El segundo valor pide intensidad de giro entre −1 y 1. No indica cuántos grados va a girar.",
+          task: "Deja a Oni a 45° y gira a Kiro a 45°. El ángulo baja a cero. Sigue girando a Kiro hasta 90°. ¿Por qué ahora Oni está a su derecha?",
+          draw(pos, heading) {
+            const delta = (pos - heading) * rad,
+              a = Math.atan2(Math.sin(delta), Math.cos(delta));
+            result(
+              bearing(a, heading),
+              0,
+              a,
+              (Math.abs(a) < 0.001
+                ? "Ya mira al rival."
+                : a > 0
+                  ? "Gira a la izquierda."
+                  : "Gira a la derecha.") +
+                (Math.abs(a) > 1
+                  ? " El motor limita la orden a " + clamp(a) + "."
+                  : "") +
+                " La lectura se renueva 20 veces por segundo.",
+            );
+          },
+        },
+        {
+          tab: "Alinear",
+          title: "Primero apunta el frente. Después avanza.",
+          intro:
+            "Kiro arranca de lado. Consigue que dé su primer paso hacia Oni sin avanzar en la dirección equivocada.",
+          params: [["Ángulo al rival", -150, 150, 1, -35, "°"]],
+          code: "if (Math.abs(angulo) > 0.2) {\n  mover(0, angulo);\n} else {\n  mover(1, angulo);\n}",
+          explain:
+            "Math.abs quita el signo solo para medir cuánto falta. El ángulo original conserva el lado de giro. Al entrar en un margen de 0,2 rad (unos 11,5°), el robot empieza a avanzar.",
+          task: "Compara −12° y −11°. Luego prueba +11°. El avance se mantiene, pero el giro cambia de lado.",
+          draw(deg) {
+            const a = deg * rad,
+              stop = Math.abs(a) > 0.2;
+            result(
+              bearing(a),
+              stop ? 0 : 1,
+              a,
+              stop
+                ? "Gira sin pedir avance. Aún está fuera del margen."
+                : "Avanza y corrige el rumbo a la vez.",
+            );
+          },
+        },
+        {
+          tab: "Curva",
+          title: "Encuentra el giro justo",
+          intro:
+            "Con el mismo ángulo puedes pedir una corrección suave o cerrar la curva de golpe. Ajusta el multiplicador y observa en qué punto deja de hacer diferencia.",
+          params: [
+            ["Ángulo al rival", -90, 90, 1, 30, "°"],
+            ["Multiplicador", 0.2, 3, 0.1, 1.5, "×"],
+          ],
+          code: "const giro = angulo * 1.5;\nmover(1, giro);",
+          explain:
+            "Al mover el multiplicador cambia el código de arriba. Si pides más de 1 o menos de −1, la orden se recorta.",
+          task: "Con 30°, busca el primer multiplicador que pide giro máximo. Baja luego el ángulo a 10° y fíjate si sigue al máximo.",
+          draw(deg, gain) {
+            $("snippet").textContent = this.code.replace("1.5", String(gain));
+            const a = deg * rad,
+              w = a * gain;
+            result(
+              bearing(a),
+              1,
+              w,
+              num(a) +
+                " × " +
+                gain +
+                " ≈ " +
+                num(w) +
+                ". " +
+                (Math.abs(w) > 1
+                  ? "Llegaste al límite. Subir el multiplicador ya no cambia la orden."
+                  : "Aún puedes pedir una curva más cerrada."),
+            );
+          },
+        },
+        {
+          tab: "Borde",
+          title: "Regresa al centro antes de caer",
+          intro:
+            "El rival se apartó y Kiro quedó mirando hacia fuera. Usa borde, la distancia en metros desde el centro del robot al límite. centro te dice hacia dónde girar para volver.",
+          params: [
+            ["Distancia al borde", 0.1, 3, 0.1, 0.7, " m"],
+            ["Dirección del centro", -180, 180, 5, 145, "°"],
+          ],
+          code: "if (borde < 1) {\n  if (Math.abs(centro) > 0.4) {\n    mover(0, centro);\n  } else {\n    mover(1, centro);\n  }\n} else {\n  mover(1, angulo);\n}",
+          explain:
+            "Primero comprueba el margen. Si queda menos de un metro, gira hasta mirar aproximadamente al centro. Después avanza. Pedir avance cero no borra la inercia.",
+          task: "Con 0,7 m de margen, cambia la dirección del centro de 145° a 15°. Después vuelve a 1,2 m. Comprueba a quién sigue Kiro.",
+          draw(edge, deg) {
+            const x = 210 + (4.8 - edge) * 20,
+              a = deg * rad,
+              heading = 90 - deg;
+            const ang = Math.atan2(
+              Math.sin((Math.atan2(x - 161, 47) / rad - heading) * rad),
+              Math.cos((Math.atan2(x - 161, 47) / rad - heading) * rad),
+            );
+            result(
+              ring() +
+                line(x, 107, 210, 107, gold, 2, "4 3") +
+                dot(210, 107, 5, gold) +
+                bot(161, 60, 120, coral) +
+                bot(x, 107, -heading) +
+                text(76, 112, "Centro", gold) +
+                text(358, 112, edge + " m", mint),
+              edge < 1 && Math.abs(a) > 0.4 ? 0 : 1,
+              edge < 1 ? a : ang,
+              edge >= 1
+                ? "Hay margen para perseguir a Oni."
+                : Math.abs(a) > 0.4
+                  ? "Kiro gira sin pedir avance."
+                  : "Ya puede avanzar hacia el centro.",
+            );
+          },
+        },
+        {
+          tab: "Finta",
+          title: "Cede el paso en el último momento",
+          intro:
+            "Tu maniobra de retroceder girando puede dejar pasar a Oni. Resérvala para un rival cercano cuando también estés cerca del borde. En esta prueba Oni está al frente.",
+          params: [
+            ["borde", 0.5, 3, 0.05, 2.08, " m"],
+            ["distancia", 1.5, 4, 0.05, 1.55, " m"],
+          ],
+          code: "if (borde < 2.2 && distancia < 1.7) {\n  mover(-1, -1);\n} else {\n  mover(1, angulo);\n}",
+          explain:
+            "&& exige que ambas condiciones sean ciertas. El primer −1 pide reversa y el segundo pide giro a la derecha. La finta puede fallar si retrocedes hacia el vacío.",
+          task: "Mantén el borde por debajo de 2,2 m y cruza 1,7 m de separación. En el duelo original de Kiro busca la línea 6 cerca de los 6 segundos.",
+          draw(e, d) {
+            const trick = e < 2.2 && d < 1.7,
+              x = 210 + (4.8 - e) * 20;
+            result(
+              ring() +
+                bot(x, 107, -90) +
+                bot(x - d * 20, 107, 90, coral) +
+                text(58, 99, "Borde") +
+                text(58, 122, e + " m", mint, 18) +
+                text(360, 99, "Rival") +
+                text(360, 122, d + " m", gold, 18),
+              trick ? -1 : 1,
+              trick ? -1 : 0,
+              trick
+                ? "Ambas condiciones se cumplen. Kiro retrocede y gira."
+                : "Kiro persigue al rival. " +
+                    (e >= 2.2
+                      ? "Todavía tiene margen."
+                      : "El rival está lejos."),
+            );
+          },
+        },
+        {
+          tab: "Ritmo",
+          title: "Toma impulso por ciclos",
+          intro:
+            "Oni rompe los empates de fuerza alternando avance y reversa. Repite la maniobra con un reloj, sin tener que manejarlo. En este ejemplo el rival está al frente.",
+          params: [["Tiempo desde el inicio", 0, 7.5, 0.05, 2, " s"]],
+          code: "const fase = tiempo % 2.5;\nif (fase > 1.75) {\n  mover(-1, angulo);\n} else {\n  mover(1, angulo);\n}",
+          explain:
+            "% da el residuo de una división. Cada 2,5 s el reloj local vuelve a cero. La última parte del ciclo sirve para separarse y tomar impulso.",
+          task: "Compara los segundos 2,00 y 4,50. Después prueba 2,50. ¿Qué ocurre si Kiro se aparta justo cuando Oni retrocede?",
+          draw(t) {
+            let phase = t % 2.5,
+              back = phase > 1.75;
+            result(
+              text(210, 48, "Fase " + num(phase) + " s", gold, 22) +
+                rect(40, 80, 238, 25, mint) +
+                rect(278, 80, 102, 25, coral) +
+                line(40 + 136 * phase, 68, 40 + 136 * phase, 120, "white", 4) +
+                text(150, 142, "Avance", mint) +
+                text(329, 142, "Reversa", coral) +
+                text(40, 177, "0 s") +
+                text(278, 177, "1,75 s") +
+                text(380, 177, "2,5 s"),
+              back ? -1 : 1,
+              0,
+              back ? "Toma distancia." : "Empuja hacia delante.",
+            );
+          },
+        },
+      ];
+
+      let selected = 0;
+      const nav = document.querySelector("nav");
+      lessons.forEach((lesson, i) => {
+        const b = document.createElement("button");
+        b.textContent = i + 1 + "  " + lesson.tab;
+        b.onclick = () => openLesson(i);
+        nav.append(b);
+      });
+      function openLesson(i) {
+        selected = i;
+        const l = lessons[i];
+        Array.from(nav.children).forEach((b, k) =>
+          b.setAttribute("aria-pressed", String(k === i)),
+        );
+        $("count").textContent = "Práctica " + (i + 1) + " / " + lessons.length;
+        $("title").textContent = l.title;
+        $("intro").textContent = l.intro;
+        $("explain").textContent = l.explain;
+        $("snippet").textContent = l.code;
+        $("task").innerHTML = "<b>Prueba esto. </b>" + l.task;
+        $("copy").textContent = "Copiar código";
+        $("controls").replaceChildren();
+        $("quick").replaceChildren();
+        const sliders = l.params.map(
+          ([name, min, max, step, value, unit], j) => {
+            const input = document.createElement("input");
+            input.type = "range";
+            input.id = "s" + j;
+            Object.assign(input, { min, max, step, value });
+            const label = document.createElement("label");
+            label.htmlFor = input.id;
+            label.innerHTML = name + '<output id="v' + j + '"></output>';
+            $("controls").append(label, input);
+            input.oninput = show;
+            return input;
+          },
+        );
+        function show() {
+          const values = sliders.map((slider, j) => {
+            $("v" + j).textContent = slider.value + l.params[j][5];
+            return slider.valueAsNumber;
+          });
+          l.draw(...values);
+        }
+        for (const [name, values] of l.presets || []) {
+          const btn = document.createElement("button");
+          btn.textContent = name;
+          btn.onclick = () => {
+            values.forEach((v, j) => (sliders[j].value = v));
+            show();
+          };
+          $("quick").append(btn);
+        }
+        $("next").textContent =
+          i === lessons.length - 1 ? "Volver al inicio" : "Siguiente →";
+        show();
+      }
+      $("reset").onclick = () => openLesson(selected);
+      $("next").onclick = () => {
+        openLesson((selected + 1) % lessons.length);
+        window.scrollTo(0, 0);
+      };
+      $("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("snippet").textContent);
+          $("copy").textContent = "Copiado";
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents($("snippet"));
+          const sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          $("copy").textContent = "Seleccionado · copia el texto";
+        }
+      };
+      openLesson(0);
+    </script>
+  </body>
+</html>

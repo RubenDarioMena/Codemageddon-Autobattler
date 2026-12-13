@@ -1,3 +1,4 @@
+export const DECISION_STEP = 3;
 export const HZ = 60,
   LIMIT = 30,
   radius = 4.8;

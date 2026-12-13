@@ -1,3 +1,4 @@
+import { changes, decisionAt, describeAngle, readingTime } from "./decisions";
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
@@ -11,7 +12,6 @@ import {
   createIcons,
   createElement,
   Box,
-  CodeXml,
   CircleHelp,
   VolumeX,
   Volume2,
@@ -26,12 +26,8 @@ import {
   RotateCcw,
   StepForward,
   Wrench,
-  Bot,
   BookOpen,
   Activity,
-  Gauge,
-  MoveHorizontal,
-  CircleDashed,
   X,
 } from "lucide";
 import {
@@ -69,7 +65,6 @@ createIcons({
     SquareFunction,
     Settings2,
     Box,
-    CodeXml,
     CircleHelp,
     VolumeX,
     Maximize,
@@ -82,12 +77,8 @@ createIcons({
     RotateCcw,
     StepForward,
     Wrench,
-    Bot,
     BookOpen,
     Activity,
-    Gauge,
-    MoveHorizontal,
-    CircleDashed,
     X,
   },
 });
@@ -282,12 +273,43 @@ function format(n: number) {
   return "00:" + (n / HZ).toFixed(2).padStart(5, "0");
 }
 let marked = -1;
+const fmt = (n: number) => Number(n.toFixed(2)).toString();
+let changeSteps: number[][] = [[], []],
+  previous: number | undefined,
+  next: number | undefined;
+function showInstruction() {
+  if (marked < 1) return;
+  const pos = editor
+    .documento()
+    .texto.split("\n")
+    .slice(0, marked - 1)
+    .reduce((n, l) => n + l.length + 1, 0);
+  editor.fachada.motorTexto?.mostrar(pos);
+}
+$("locate").onclick = () => {
+  pause();
+  if ($("edit").hidden) tab(active);
+  render();
+  showInstruction();
+};
+function jump(to?: number) {
+  if (to === undefined) return;
+  tick = to;
+  if ($("edit").hidden) tab(active);
+  pause();
+  render();
+  showInstruction();
+}
+$("backLine").onclick = () => jump(previous);
+$("nextLine").onclick = () => jump(next);
+
 function render() {
   dirty = false;
   const n = Math.floor(tick),
     f = run?.frames[n] ?? first;
   if (!f) return;
-  const b = f.bots[active];
+  const step = decisionAt(n);
+  const b = (run?.frames[step] ?? f).bots[active];
   let impact;
   for (let j = n; run && j >= 0 && j > n - 30; j--)
     if (run.frames[j].hit) {
@@ -301,7 +323,37 @@ function render() {
     tag.style.top = y + "px";
     tag.hidden = f.bots[i].p.y < 0;
   });
-  const line = run && n ? b.line : 0;
+  const line = run ? b.line : 0;
+  const steps = changeSteps[active];
+  const from = steps.findIndex((start) => start >= n);
+  previous = steps[(from < 0 ? steps.length : from) - 1];
+  next = changeSteps[active].find((start) => start > n);
+  input("backLine").disabled = previous === undefined;
+  input("nextLine").disabled = next === undefined;
+  input("locate").disabled = !line;
+  $("locate").textContent = !run
+    ? "Ejecuta para ver la orden"
+    : line
+      ? "L" + line + "   mover(" + fmt(b.drive) + ", " + fmt(b.turn) + ")"
+      : "Sin orden · motor en reposo";
+  $("hz").textContent = run ? readingTime(step) + " · 20 Hz" : "Inicio · 20 Hz";
+  $("bearingRad").textContent = fmt(b.angulo) + " rad";
+  $("side").textContent = describeAngle(b.angulo);
+  $("center").textContent = fmt(b.centro) + " rad";
+  $("bearing").style.color = active ? "#ff806f" : "var(--accent)";
+  $("ray").setAttribute(
+    "transform",
+    "rotate(" + (-180 * b.angulo) / Math.PI + ")",
+  );
+  $("arc").setAttribute(
+    "d",
+    "M0 -23 A23 23 0 0 " +
+      (b.angulo > 0 ? 0 : 1) +
+      " " +
+      -23 * Math.sin(b.angulo) +
+      " " +
+      -23 * Math.cos(b.angulo),
+  );
   if (line !== marked) {
     marked = line;
     editor.marcas(
@@ -327,10 +379,7 @@ function render() {
     "angulo  " +
     b.angulo.toFixed(2) +
     " rad   /   giro  " +
-    (n ? b.turn : 0).toFixed(2);
-  const drive = n ? b.drive : 0;
-  ($("motor") as HTMLMeterElement).value = Math.abs(drive);
-  $("throttle").textContent = Math.round(drive * 100) + "%";
+    (run ? b.turn : 0).toFixed(2);
   const done = run && n >= run.frames.length - 1;
   $("result").hidden = !done;
   if (done) $("result").textContent = run!.result;
@@ -370,6 +419,7 @@ function stopWorker() {
 function invalidate() {
   stopWorker();
   run = undefined;
+  changeSteps = [[], []];
   tick = 0;
   $("error").hidden = true;
   pause();
@@ -402,6 +452,7 @@ function simulate(auto: boolean, initial = false, singleStep = false) {
     first = data.frames[0];
     if (!initial || (me.code === pilots[0].js && other.code === pilots[1].js))
       run = data;
+    if (run) changeSteps = [changes(run, 0), changes(run, 1)];
     if (singleStep) tick = 1;
     playing = auto;
     controls();
@@ -505,3 +556,31 @@ function loop(now: number) {
 }
 simulate(false, true);
 requestAnimationFrame(loop);
+
+const lessons = $("lessons") as HTMLDialogElement;
+const pages = import.meta.glob("../guias/*.html", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+function learn(mode: string) {
+  pause();
+  guide.close();
+  const file = pages["../guias/" + mode + ".html"];
+  if (typeof file !== "string") return;
+  for (const el of document.querySelectorAll<HTMLButtonElement>(
+    "#lessons [data-mode]",
+  ))
+    el.setAttribute("aria-pressed", String(el.dataset.mode === mode));
+  ($("lesson") as HTMLIFrameElement).srcdoc = file;
+  if (!lessons.open) lessons.showModal();
+}
+$("dismiss").onclick = () => lessons.close();
+$("learn").onclick =
+  $("explain").onclick =
+  $("bearing").onclick =
+    () => learn("sumo");
+for (const el of document.querySelectorAll<HTMLButtonElement>(
+  "#lessons [data-mode]",
+))
+  el.onclick = () => learn(el.dataset.mode!);

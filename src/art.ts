@@ -1,3 +1,4 @@
+import { stadium } from "./stadium";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -127,7 +128,7 @@ function paper(scan: boolean) {
     }
   });
 }
-const hex = ["#08bfc5", "#f54530"];
+
 function box(
   parent: T.Object3D,
   w: number,
@@ -189,7 +190,7 @@ function bake(group: T.Group) {
   }
   const combined = new T.Mesh(
     mergeGeometries(parts),
-    new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
+    new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.56 }),
   );
   combined.castShadow = combined.receiveShadow = true;
   group.add(combined);
@@ -199,109 +200,402 @@ function robot(i: number) {
     body = new T.Group(),
     wire = new T.Group();
   root.add(body, wire);
-  const color = hex[i],
-    black = "#1a2130",
-    rubber = "#252830",
-    cream = "#fff1ca",
-    dark = i ? "#a6211a" : "#006476";
+  const ink = "#101729",
+    rim = "#384660",
+    pearl = "#ecf5fa",
+    accent = i ? "#ff3b1e" : "#00bcb9",
+    trim = i ? "#ffae20" : "#00ffed",
+    coat = i ? "#cd1824" : pearl;
   const wheels: T.Group[] = [];
-  box(body, 1.38, 0.36, 1.02, 0, -0.05, 0, black, 0.08);
-  box(body, 1.34, 0.31, 0.85, -0.03, 0.17, 0, color, 0.055);
-  box(body, 1.07, 0.21, 0.81, -0.06, 0.38, 0, dark, 0.045);
-  box(body, 0.92, 0.26, 0.78, -0.065, 0.46, 0, color, 0.06);
-  box(body, 0.12, 0.24, 0.74, 0.386, 0.44, 0, black, 0.045);
-  for (const sign of [-1, 1]) {
-    const eye = box(
-      body,
-      0.025,
-      0.088,
-      0.16,
-      0.45,
-      0.46,
-      sign * 0.165,
-      "#deffff",
+  // Extruded side profiles in local X/Y. The two sets of fairings share a drivetrain.
+  function panel(
+    path: number[][],
+    z: number,
+    thickness: number,
+    color: string,
+    edge = 0.012,
+  ) {
+    const poly = new T.Shape(path.map(([x, y]) => new T.Vector2(x, y)));
+    const part = new T.Mesh(
+      new T.ExtrudeGeometry(poly, {
+        depth: thickness,
+        bevelThickness: edge,
+        bevelSize: edge,
+        bevelSegments: 1,
+      }),
+      new T.MeshStandardMaterial({ color }),
     );
-    eye.material.emissive.set("#ccffff");
-    eye.rotation.x = sign * 0.22;
-    box(body, 0.88, 0.24, 0.06, -0.05, 0.405, sign * 0.402, color);
-    box(body, 0.48, 0.14, 0.02, -0.11, 0.41, sign * 0.44, dark);
-    for (let j = 0; j < 3; j++)
-      box(
-        body,
-        0.045,
-        0.12,
-        0.03,
-        -0.29 + j * 0.1,
-        0.414,
-        sign * 0.455,
-        black,
-      ).rotation.z = -0.28;
-    box(body, 1.44, 0.076, 0.2, 0, 0.309, sign * 0.489, color);
-    box(body, 0.21, 0.09, 0.213, 0.435, 0.31, sign * 0.489, cream);
-    for (const x of [-0.405, 0.405]) {
-      const wh = new T.Group();
-      wh.position.set(x, -0.047, sign * 0.505);
-      body.add(wh);
-      wheels.push(wh);
-      const hub = (r: number, d: number, z: number, c: string) => {
-        const m = drum(wh, r, d, 0, c, 16);
-        m.rotation.x = Math.PI / 2;
-        m.position.z = sign * z;
-        m.castShadow = true;
-      };
-      hub(0.284, 0.27, 0, black);
-      hub(0.23, 0.035, 0.146, rubber);
-      hub(0.168, 0.05, 0.163, color);
-      hub(0.111, 0.06, 0.173, dark);
-      hub(0.059, 0.07, 0.185, cream);
-      for (let j = 0; j < 14; j++) {
-        let a = (j * Math.PI) / 7;
-        box(
-          wh,
-          0.098,
-          0.05,
-          0.276,
-          0.284 * Math.sin(a),
-          0.284 * Math.cos(a),
-          0,
-          rubber,
-          0.005,
-        ).rotation.z = -a;
-      }
-    }
+    part.position.z = z - thickness / 2;
+    body.add(part);
+    return part;
   }
-  box(body, 0.21, 0.43, 1.12, 0.68, -0.063, 0, color, 0.034).rotation.z = 0.32;
-  box(body, 0.08, 0.09, 1.18, 0.783, -0.256, 0, black);
-  for (const sign of [-1, 1])
+  function light(
+    mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>,
+    color: string,
+  ) {
+    mesh.material.emissive.set(color);
+    mesh.material.emissiveIntensity = 1.25;
+    mesh.castShadow = false;
+    return mesh;
+  }
+  const lightColor = i ? "#ff5405" : "#00e8ff";
+  box(body, 1.42, 0.4, 0.97, 0, -0.023, 0, ink, 0.08);
+  panel(
+    [
+      [-0.73, 0.08],
+      [-0.63, 0.33],
+      [-0.29, 0.41],
+      [0.42, 0.36],
+      [0.74, 0.02],
+      [0.69, -0.13],
+    ],
+    0,
+    0.85,
+    coat,
+    0.032,
+  );
+  box(body, 0.19, 0.31, 1.12, 0.649, -0.145, 0, ink, 0.05).rotation.z = 0.19;
+  box(body, 0.06, 0.07, 1.16, 0.745, -0.244, 0, rim);
+  for (let j = 0; j < 7; j++)
     box(
       body,
+      0.035,
+      0.11,
+      0.046,
+      0.752,
+      -0.111,
+      (j - 3) * 0.068,
+      rim,
+      0.008,
+    ).rotation.z = 0.22;
+  // Floating visor between cheek plates.
+  const high = i ? 0.13 : 0;
+  panel(
+    [
+      [-0.52, 0.31],
+      [-0.33, 0.655 + high],
+      [0.2, 0.69 + high],
+      [0.471, 0.56 + high],
+      [0.56, 0.316],
+      [0.26, 0.2],
+    ],
+    0,
+    0.695,
+    ink,
+    0.035,
+  );
+  panel(
+    [
+      [-0.57, 0.48],
+      [-0.31, 0.74 + high],
+      [0.21, 0.726 + high],
+      [0.415, 0.61 + high],
+      [0.12, 0.62 + high],
+    ],
+    0,
+    0.73,
+    coat,
+    0.025,
+  );
+  panel(
+    [
+      [-0.54, 0.499],
+      [-0.305, 0.765 + high],
+      [0.216, 0.747 + high],
+      [0.46, 0.581 + high],
+      [0.14, 0.63 + high],
+    ],
+    0,
+    0.16,
+    accent,
+  );
+  for (const s of [-1, 1]) {
+    const u = s * 0.174;
+    const eye = light(
+      box(body, 0.053, 0.089, 0.236, 0.552, 0.456 + high * 0.53, u, "#fffee5"),
+      lightColor,
+    );
+    eye.rotation.set(-s * 0.31, 0, 0.28);
+    const cheek = panel(
+      [
+        [0.245, 0.46],
+        [0.501, 0.302],
+        [0.62, 0.33],
+        [0.514, 0.176],
+        [0.16, 0.2],
+      ],
+      s * 0.34,
+      0.123,
+      coat,
+    );
+    cheek.rotation.x = s * 0.09;
+    // Segmented shoulder shells with vents.
+    panel(
+      [
+        [-0.75, 0.23],
+        [-0.61, 0.47 + high],
+        [-0.18, 0.55 + high],
+        [0.01, 0.37],
+        [0.6, 0.327],
+        [0.715, 0.135],
+        [-0.65, 0.11],
+      ],
+      s * 0.513,
+      0.256,
+      i ? ink : accent,
+      0.021,
+    );
+    panel(
+      [
+        [-0.7, 0.32],
+        [-0.595, 0.48 + high],
+        [-0.26, 0.55 + high],
+        [0.07, 0.4],
+        [0.23, 0.322],
+        [-0.44, 0.31],
+      ],
+      s * 0.54,
+      0.25,
+      coat,
+    );
+    for (let j = 0; j < 3; j++) {
+      box(
+        body,
+        0.046,
+        0.117,
+        0.03,
+        -0.5 + j * 0.095,
+        0.405 + high * 0.54,
+        s * 0.682,
+        ink,
+        0.006,
+      ).rotation.z = -0.45;
+    }
+    panel(
+      [
+        [0.108, 0.236],
+        [0.235, 0.385],
+        [0.538, 0.34],
+        [0.708, 0.12],
+        [0.365, 0.119],
+      ],
+      s * 0.525,
+      0.29,
+      coat,
+    );
+    light(
+      box(body, 0.36, 0.042, 0.045, 0.223, 0.174, s * 0.677, trim),
+      lightColor,
+    );
+    for (let j = 0; j < 2; j++)
+      box(
+        body,
+        0.063,
+        0.135,
+        0.03,
+        0.414 + j * 0.1,
+        0.239,
+        s * 0.681,
+        accent,
+        0.004,
+      ).rotation.z = 0.41;
+    box(
+      body,
+      0.14,
+      0.204,
+      0.27,
+      0.685,
+      -0.05,
+      s * 0.418,
+      coat,
       0.025,
-      0.13,
-      0.225,
-      0.788,
-      -0.04,
-      sign * 0.345,
-      cream,
-    ).rotation.z = 0.32;
-  box(body, 0.94, 0.013, 0.105, -0.065, 0.592, -0.254, cream);
+    ).rotation.z = 0.28;
+    light(
+      box(body, 0.032, 0.058, 0.186, 0.759, -0.071, s * 0.42, trim),
+      lightColor,
+    );
+    if (!i) {
+      // Kiro, two swept ears with a smaller inner panel and three layered fins.
+      const ear = [
+        [-0.375, 0.562],
+        [-0.528, 1.14],
+        [-0.354, 1.06],
+        [0.015, 0.645],
+        [-0.16, 0.5],
+      ];
+      for (const m of [
+        panel(ear, s * 0.165, 0.126, pearl),
+        panel(
+          [
+            [-0.337, 0.667],
+            [-0.468, 1.036],
+            [-0.078, 0.665],
+          ],
+          s * 0.24,
+          0.014,
+          ink,
+        ),
+        panel(
+          [
+            [-0.309, 0.71],
+            [-0.414, 0.929],
+            [-0.174, 0.72],
+          ],
+          s * 0.254,
+          0.014,
+          accent,
+        ),
+      ])
+        m.rotation.x = s * 0.235;
+      for (let j = 0; j < 3; j++)
+        panel(
+          [
+            [-0.22, 0.55 - j * 0.112],
+            [-0.945 + j * 0.058, 0.84 - j * 0.17],
+            [-0.678, 0.518 - j * 0.132],
+            [-0.391, 0.405 - j * 0.091],
+          ],
+          s * (0.445 + j * 0.048),
+          0.095,
+          j === 1 ? accent : pearl,
+        );
+      const hinge = drum(body, 0.128, 0.068, 0.525, ink, 12);
+      hinge.rotation.x = Math.PI / 2;
+      hinge.position.set(-0.078, 0.535, s * 0.416);
+      const dot = drum(body, 0.083, 0.076, 0.525, accent, 12);
+      dot.rotation.x = Math.PI / 2;
+      dot.position.set(-0.078, 0.535, s * 0.427);
+    } else {
+      // Oni, faceted gold horns and a stack of lacquered plates.
+      const curve = [
+        [0.22, 0.63, 0.31],
+        [0.345, 0.81, 0.48],
+        [0.36, 1.02, 0.61],
+        [0.47, 1.241, 0.588],
+      ];
+      for (let j = 0; j < 3; j++) {
+        const a = new T.Vector3(...curve[j]),
+          b = new T.Vector3(...curve[j + 1]);
+        a.z *= s;
+        b.z *= s;
+        const m = new T.Mesh(
+          new T.CylinderGeometry(
+            [0.106, 0.073, 0.002][j],
+            [0.152, 0.115, 0.073][j],
+            a.distanceTo(b) + 0.015,
+            7,
+          ),
+          new T.MeshStandardMaterial({
+            color: j === 0 ? "#bc6710" : "#ffb521",
+          }),
+        );
+        m.position.lerpVectors(a, b, 0.5);
+        m.quaternion.setFromUnitVectors(
+          new T.Vector3(0, 1, 0),
+          b.sub(a).normalize(),
+        );
+        body.add(m);
+      }
+      for (let j = 0; j < 3; j++) {
+        const z = s * (0.406 + j * 0.038),
+          h = 0.784 - j * 0.122;
+        panel(
+          [
+            [-0.6, h - 0.04],
+            [-0.27, h + 0.07],
+            [0.05, h],
+            [0.12, h - 0.115],
+            [-0.47, h - 0.105],
+            [-0.68, h - 0.19],
+          ],
+          z,
+          0.087,
+          j === 1 ? "#9d1024" : coat,
+        );
+        for (let k = 0; k < 2; k++)
+          box(
+            body,
+            0.054,
+            0.054,
+            0.026,
+            -0.383 + k * 0.121,
+            h - 0.029,
+            z + s * 0.065,
+            trim,
+          );
+      }
+    }
+    for (const x of [-0.396, 0.396]) {
+      const wheel = new T.Group();
+      wheel.position.set(x, -0.038, s * 0.526);
+      body.add(wheel);
+      wheels.push(wheel);
+      const hub = (r: number, d: number, z: number, c: string) => {
+        const m = drum(wheel, r, d, 0, c, 24);
+        m.rotation.x = Math.PI / 2;
+        m.position.z = s * z;
+      };
+      hub(0.289, 0.29, 0, "#10101a");
+      hub(0.235, 0.03, 0.151, rim);
+      hub(0.199, 0.032, 0.171, ink);
+      hub(0.143, 0.042, 0.189, accent);
+      hub(0.116, 0.04, 0.208, ink);
+      hub(0.062, 0.045, 0.216, trim);
+      for (let j = 0; j < 20; j++) {
+        const a = (j * Math.PI) / 10;
+        box(
+          wheel,
+          0.076,
+          0.045,
+          0.297,
+          0.288 * Math.sin(a),
+          0.288 * Math.cos(a),
+          0,
+          "#252637",
+          0.006,
+        ).rotation.z = -a;
+        if (j % 4 === 0)
+          box(
+            wheel,
+            0.034,
+            0.093,
+            0.024,
+            0.162 * Math.sin(a),
+            0.162 * Math.cos(a),
+            s * 0.211,
+            i ? trim : pearl,
+            0.005,
+          ).rotation.z = -a;
+      }
+      const ring = new T.Mesh(
+        new T.TorusGeometry(0.207, 0.009, 4, 28),
+        new T.MeshBasicMaterial({ color: trim }),
+      );
+      ring.position.z = s * 0.192;
+      wheel.add(ring);
+    }
+    box(body, 0.14, 0.229, 0.204, -0.693, 0.089, s * 0.321, rim);
+    light(
+      box(body, 0.046, 0.136, 0.154, -0.767, 0.089, s * 0.321, trim),
+      lightColor,
+    );
+  }
+  for (let j = 0; j < 4; j++)
+    box(body, 0.06, 0.154, 0.052, -0.743, 0.111, (j - 1.5) * 0.091, ink);
   const label = art(256, (g) => {
-    g.font = "900 185px Arial";
-    g.fillStyle = "#fff9df";
+    g.font = "italic 900 165px Arial";
+    g.fillStyle = i ? "#fff6bd" : "#14213d";
     g.textAlign = "center";
-    g.fillText("0" + (i + 1), 128, 193);
+    g.fillText("0" + (i + 1), 128, 185);
   });
   const decal = new T.Mesh(
-    new T.PlaneGeometry(0.59, 0.45),
+    new T.PlaneGeometry(0.39, 0.316),
     new T.MeshBasicMaterial({ map: label, transparent: true }),
   );
   decal.rotation.x = -Math.PI / 2;
   decal.rotation.z = i * Math.PI;
-  decal.position.set(-0.023, 0.601, 0.075);
+  decal.position.set(-0.072, 0.79 + high, 0.01);
   body.add(decal);
-  box(body, 0.045, 0.48, 0.045, -0.495, 0.73, -0.27, black);
-  box(body, 0.117, 0.117, 0.117, -0.495, 0.976, -0.27, color, 0.032);
-  for (let j = 0; j < 4; j++)
-    box(body, 0.04, 0.14, 0.085, -0.707, 0.165, j * 0.135 - 0.205, black);
   wheels.forEach(bake);
   bake(body);
   const tint = i ? "#ff5264" : "#00f5ff";
@@ -353,16 +647,16 @@ export function createScene(canvas: HTMLCanvasElement) {
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-6, 6, 6, -6, 0.1, 100);
-  const hemi = new T.HemisphereLight(0xfffaff, 0xffceaa, 1.65);
+  const hemi = new T.HemisphereLight(0xfffaff, 0x7985b1, 1.26);
   scene.add(hemi);
-  const sun = new T.DirectionalLight(0xffecd3, 2.3);
+  const sun = new T.DirectionalLight(0xffecd3, 2.06);
   sun.position.set(-5, 10, 4);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
   sun.shadow.normalBias = 0.012;
   scene.add(sun);
-  const rim = new T.DirectionalLight(0xbbeaff, 1.5);
+  const rim = new T.DirectionalLight(0x87cfff, 2.1);
   rim.position.set(2, 4, -5);
   scene.add(rim);
   const arena = new T.Group(),
@@ -448,7 +742,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   });
   const sparks = Array.from({ length: 32 }, (_, i) => {
     const m = new T.Mesh(
-      new T.BoxGeometry(0.04, 0.04, 0.22),
+      new T.BoxGeometry(0.027, 0.027, 0.35),
       new T.MeshBasicMaterial({ color: i % 2 ? "#ffac20" : "#fff7bb" }),
     );
     scene.add(m);
@@ -456,6 +750,11 @@ export function createScene(canvas: HTMLCanvasElement) {
   });
   const flash = new T.PointLight("#ffb736", 0, 4);
   scene.add(flash);
+  const fx = stadium(
+    deck,
+    bots.map((b) => b.root),
+  );
+  const cine = new T.PerspectiveCamera(38, 1, 0.035, 80);
   let yaw = 0.24,
     pitch = 0.635,
     zoom = 1,
@@ -470,6 +769,9 @@ export function createScene(canvas: HTMLCanvasElement) {
     frame: Frame,
     scan: boolean,
     impact?: { age: number; f: Frame },
+    follow = false,
+    portrait = -1,
+    arc = 0,
   ) {
     if (canvas.clientWidth !== w || canvas.clientHeight !== h) {
       w = canvas.clientWidth;
@@ -499,9 +801,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       wire.visible = scan;
       root.position.copy(state.p);
       root.quaternion.copy(state.q);
-      wheels.forEach(
-        (obj) => (obj.rotation.z = -state.p.x * 3.2 * (i ? -1 : 1)),
-      );
+      wheels.forEach((obj) => (obj.rotation.z = state.wheel));
       shadows[i].visible = !scan && state.borde > 0;
       shadows[i].position.set(state.p.x, 0.01, state.p.z);
       const dir = new T.Vector3(state.v.x, 0, state.v.z);
@@ -534,14 +834,56 @@ export function createScene(canvas: HTMLCanvasElement) {
       m.position.x += Math.cos(angle) * dist;
       m.position.z += Math.sin(angle) * dist;
       m.position.y += t * (2 + (i % 7)) - 8 * t * t;
-      m.rotation.set(i + 8 * t, angle, i * 3);
+      m.lookAt(
+        m.position
+          .clone()
+          .add(new T.Vector3(Math.cos(angle), 1 - 4 * t, Math.sin(angle))),
+      );
       m.scale.setScalar(1 - t * 2);
     });
-    renderer.render(scene, cam);
+    const cinema = follow && !scan;
+    fx(frame, scan, cinema, impact);
+    if (cinema) {
+      const [a, b] = points,
+        t = frame.bots[0].tiempo;
+      const hero = portrait >= 0;
+      const target = hero ? points[portrait].clone() : a.clone().lerp(b, 0.5);
+      target.y = hero ? 0.64 : Math.max(0.15, target.y + 0.22);
+      const angle = hero
+        ? (portrait ? -1.08 : 1.08) + arc
+        : yaw - 0.29 - 1.48 * Math.min(1, t / 3.4) + 0.16 * Math.sin(t * 1.52);
+      const elevation = hero
+        ? 0.195
+        : Math.min(
+            1.36,
+            Math.max(0.19, pitch - 0.19 + 0.24 * Math.sin(t * 1.38 - 1.32)),
+          );
+      const d = hero
+        ? 3.35
+        : Math.max(
+            4.26,
+            ((a.distanceTo(b) + 3.15) * 1.43) / Math.min(1.7, w / h),
+          ) / zoom;
+      cine.aspect = w / h;
+      cine.position
+        .set(
+          Math.sin(angle) * Math.cos(elevation),
+          Math.sin(elevation),
+          Math.cos(angle) * Math.cos(elevation),
+        )
+        .multiplyScalar(d)
+        .add(target);
+      if (impact && impact.age < 0.18)
+        target.y += Math.sin(impact.age * 141) * 0.05 * (1 - impact.age / 0.18);
+      cine.lookAt(target);
+      cine.updateProjectionMatrix();
+    }
+    const camera = cinema ? cine : cam;
+    renderer.render(scene, camera);
     return points.map((p) => {
       const v = p.clone();
-      v.y += 1.55;
-      v.project(cam);
+      v.y += 1.98;
+      v.project(camera);
       return { x: ((v.x + 1) * w) / 2, y: ((1 - v.y) * h) / 2 };
     });
   }

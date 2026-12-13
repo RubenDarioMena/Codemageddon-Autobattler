@@ -43,7 +43,16 @@ import {
 } from "../vendor/editor/index.js";
 import * as acorn from "acorn";
 import * as lezer from "@lezer/python";
-import { defaults, standard, HZ, type Build } from "./config";
+import { pilots, exhibition, HZ, type Lang } from "./config";
+import { library } from "./library";
+import {
+  Clapperboard,
+  Joystick,
+  RotateCw,
+  GitBranch,
+  SquareFunction,
+  Settings2,
+} from "lucide";
 import type { Run, Frame } from "./duel";
 import { createScene } from "./art";
 
@@ -53,6 +62,12 @@ const press = (id: string, on: boolean) =>
   $(id).setAttribute("aria-pressed", String(on));
 createIcons({
   icons: {
+    Clapperboard,
+    Joystick,
+    RotateCw,
+    GitBranch,
+    SquareFunction,
+    Settings2,
     Box,
     CodeXml,
     CircleHelp,
@@ -78,6 +93,7 @@ createIcons({
 });
 const canvas = $("world") as HTMLCanvasElement;
 const scene = createScene(canvas);
+let cinema = true;
 let run: Run | undefined,
   first: Frame | undefined,
   tick = 0,
@@ -122,7 +138,12 @@ $("help").onclick = $("api").onclick = () => {
 };
 $("close").onclick = () => guide.close();
 
-const build = { ...standard };
+const builds = pilots.map((p) => ({ ...p.build }));
+let active = 0,
+  build = builds[0];
+const languages: Lang[] = ["js", "js"];
+const key = (i: number, l: string) => "sumo.v2." + i + "." + l;
+
 const params = ["mass", "power", "grip"] as const;
 function workshop() {
   params.forEach((k, i) => {
@@ -142,32 +163,55 @@ function workshop() {
 }
 workshop();
 $("factory").onclick = () => {
-  Object.assign(build, standard);
+  Object.assign(build, pilots[active].build);
   workshop();
   invalidate();
 };
-function tab(work: boolean) {
-  press("program", !work);
-  press("workshop", work);
+const names = ["program", "other"];
+function labels() {
+  names.forEach(
+    (id, i) =>
+      ($(id).querySelector("span")!.textContent =
+        pilots[i].name.toLowerCase() +
+        "." +
+        (languages[i] === "js" ? "js" : "py")),
+  );
+}
+function tab(selected: number) {
+  const work = selected === 2;
+  for (const [i, id] of [...names, "workshop"].entries())
+    press(id, i === selected);
   $("mechanics").hidden = !work;
   $("edit").hidden = work;
-  $("restore").hidden = work;
-  if (!work) editor.refrescar();
+  if (!work) {
+    active = selected;
+    build = builds[active];
+    editor.abrir(docs[key(active, languages[active])]);
+    editor.refrescar();
+    refreshSlots();
+    marked = -1;
+    dirty = true;
+  }
+  $("subject").textContent = $("owner").textContent = pilots[active].name;
+  workshop();
 }
-$("program").onclick = () => tab(false);
-$("workshop").onclick = () => tab(true);
+for (const [i, id] of [...names, "workshop"].entries())
+  $(id).onclick = () => tab(i);
 const docs: Record<string, Documento> = {};
-for (const [lang, code] of Object.entries(defaults)) {
-  let texto = code;
-  try {
-    texto = localStorage.getItem("sumo.v1." + lang) ?? code;
-  } catch {}
-  docs[lang] = { id: "kiro." + lang, lenguaje: lang, texto, revision: 0 };
-}
+pilots.forEach((pilot, i) => {
+  for (const lenguaje of ["js", "python"] as const) {
+    const id = key(i, lenguaje);
+    let texto = pilot[lenguaje];
+    try {
+      texto = localStorage.getItem(id) ?? texto;
+    } catch {}
+    docs[id] = { id, lenguaje, texto, revision: 0 };
+  }
+});
 configurar({ acorn, lezer, codemirror: (window as any).CMGCodeMirror });
 const editor = CMGEditor.crear({
   raiz: $("source"),
-  documento: docs.js,
+  documento: docs[key(0, "js")],
   forma: "escritorio",
   adaptadores: { js: CMGAdaptadorJS, python: CMGAdaptadorPython },
   proveedor: {
@@ -177,32 +221,63 @@ const editor = CMGEditor.crear({
     vocabulario: () => ({
       objetos: [],
       funciones: ["mover"],
-      propiedades: ["distancia", "borde", "angulo", "velocidad", "tiempo"],
+      propiedades: [
+        "centro",
+        "distancia",
+        "borde",
+        "angulo",
+        "velocidad",
+        "tiempo",
+      ],
     }),
   },
   alCambiar(doc) {
-    docs[doc.lenguaje] = doc;
+    docs[doc.id] = doc;
     try {
-      localStorage.setItem("sumo.v1." + doc.lenguaje, doc.texto);
+      localStorage.setItem(doc.id, doc.texto);
     } catch {}
     invalidate();
   },
   alCambiarLenguaje({ documento, lenguaje }) {
-    docs[documento.lenguaje] = documento;
+    docs[documento.id] = documento;
+    languages[active] = lenguaje as Lang;
+    labels();
     invalidate();
-    return docs[lenguaje];
+    return docs[key(active, lenguaje)];
   },
 });
 $("restore").onclick = () => {
   if (!confirm("¿Restaurar el programa de ejemplo de este lenguaje?")) return;
   const doc = editor.documento(),
-    texto = defaults[doc.lenguaje as keyof typeof defaults];
+    texto = pilots[active][doc.lenguaje as Lang];
   editor.abrir({ ...doc, texto, revision: doc.revision + 1 });
+  docs[doc.id] = editor.documento();
   try {
-    localStorage.setItem("sumo.v1." + doc.lenguaje, texto);
+    localStorage.setItem(doc.id, texto);
   } catch {}
   invalidate();
 };
+const refreshSlots = library(editor, () => active);
+$("source").addEventListener("cmg:lenguaje", () => refreshSlots());
+$("settings").onclick = () =>
+  press("settings", $("source").classList.toggle("options"));
+const tools: Record<string, string[]> = {
+  drive: ["mover(1, 0);", "mover(1, 0)"],
+  turn: ["mover(0, angulo);", "mover(0, angulo)"],
+  branch: [
+    "if (borde < 1) {\n  mover(-1, 0);\n} else {\n  mover(1, angulo);\n}",
+    "if borde < 1:\n    mover(-1, 0)\nelse:\n    mover(1, angulo)",
+  ],
+  function: [
+    "function volverAlCentro() {\n  mover(0.5, centro);\n}",
+    "def volverAlCentro():\n    mover(0.5, centro)",
+  ],
+};
+Object.entries(tools).forEach(
+  ([id, text]) =>
+    ($(id).onclick = () =>
+      editor.insertar(text[Number(languages[active] === "python")])),
+);
 function format(n: number) {
   return "00:" + (n / HZ).toFixed(2).padStart(5, "0");
 }
@@ -212,14 +287,14 @@ function render() {
   const n = Math.floor(tick),
     f = run?.frames[n] ?? first;
   if (!f) return;
-  const b = f.bots[0];
+  const b = f.bots[active];
   let impact;
   for (let j = n; run && j >= 0 && j > n - 30; j--)
     if (run.frames[j].hit) {
       impact = { age: (n - j) / HZ, f: run.frames[j] };
       break;
     }
-  const coords = scene.draw(f, scan, impact);
+  const coords = scene.draw(f, scan, impact, cinema);
   coords.forEach(({ x, y }, i) => {
     const tag = $(i ? "oni" : "kiro");
     tag.style.left = x + "px";
@@ -306,7 +381,11 @@ function fail(msg: string) {
 }
 function simulate(auto: boolean, initial = false, singleStep = false) {
   stopWorker();
-  const doc = editor.documento();
+  const [me, other] = pilots.map((_, i) => ({
+    build: builds[i],
+    code: docs[key(i, languages[i])].texto,
+    lang: languages[i],
+  }));
   worker = new Worker(new URL("./worker.ts", import.meta.url), {
     type: "module",
   });
@@ -321,7 +400,8 @@ function simulate(auto: boolean, initial = false, singleStep = false) {
       "ms",
     );
     first = data.frames[0];
-    if (!initial || doc.texto === defaults.js) run = data;
+    if (!initial || (me.code === pilots[0].js && other.code === pilots[1].js))
+      run = data;
     if (singleStep) tick = 1;
     playing = auto;
     controls();
@@ -331,11 +411,7 @@ function simulate(auto: boolean, initial = false, singleStep = false) {
     () => fail("La simulación superó el límite de 12 segundos."),
     12000,
   );
-  worker.postMessage({
-    code: initial ? defaults.js : doc.texto,
-    lang: doc.lenguaje,
-    build,
-  });
+  worker.postMessage(initial ? exhibition() : { ...me, opponent: other });
   controls();
 }
 $("play").onclick = () => {
@@ -364,14 +440,21 @@ input("time").oninput = () => {
   tick = input("time").valueAsNumber;
   pause();
 };
-function mode(on: boolean) {
+function mode(on: boolean, film = false) {
+  cinema = film;
+  press("cine", film);
+  $("arena").classList.toggle("cine", film);
+  scene.reset();
+
   scan = on;
-  press("physical", !on);
+  press("physical", !on && !film);
   press("scan", on);
   $("legend").hidden = !on;
   $("arena").classList.toggle("scan", scan);
   dirty = true;
 }
+$("cine").onclick = () => mode(false, true);
+mode(false, true);
 $("scan").onclick = () => mode(true);
 $("physical").onclick = () => mode(false);
 $("home").onclick = () => {

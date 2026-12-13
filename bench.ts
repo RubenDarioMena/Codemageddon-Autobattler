@@ -1,6 +1,6 @@
-import { duel, standard, defaults, ready, HZ } from "./src/duel";
+import { duel, exhibition, ready, HZ } from "./src/duel";
 await ready;
-const job = { build: standard, lang: "js", code: defaults.js };
+const job = exhibition();
 const cold = performance.now();
 const ref = duel(job);
 const steps = ref.frames.length - 1;

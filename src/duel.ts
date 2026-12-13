@@ -9,7 +9,7 @@ export * from "./config";
 export const ready = R.init();
 const clamp = (x: number, limit = 1) => Math.max(-limit, Math.min(limit, x));
 const distance = (v: R.Vector) => Math.hypot(v.x, v.z);
-function brain({ code, lang }: Job) {
+function brain({ code, lang }: Job, pilot: string) {
   let drive = 0,
     turn = 0,
     line = 0;
@@ -26,7 +26,8 @@ function brain({ code, lang }: Job) {
     });
     if (!r.ok)
       throw Error(
-        "Python · línea " +
+        pilot +
+          " · Python · línea " +
           r.diagnosticos[0].linea +
           " · " +
           r.diagnosticos[0].mensaje,
@@ -50,7 +51,8 @@ function brain({ code, lang }: Job) {
         vm.vaciarTrabajos();
       } catch (e: any) {
         throw Error(
-          "Línea " +
+          pilot +
+            " · Línea " +
             (e.linea || e.loc?.line || "?") +
             " · " +
             (e.code === "CBL_PRESUPUESTO"
@@ -78,6 +80,7 @@ function sense(b: R.RigidBody, other: R.RigidBody, t: number) {
     dx = q.x - p.x,
     dz = q.z - p.z;
   return {
+    centro: Math.atan2(p.z * c + p.x * s, -p.x * c + p.z * s),
     angulo: Math.atan2(-dz * c - dx * s, dx * c - dz * s),
     borde: radius - distance(p),
     distancia: Math.hypot(dx, dz),
@@ -119,8 +122,10 @@ function sample(
   b: R.RigidBody,
   sensors: ReturnType<typeof sense>,
   cmd: Command,
+  wheel: number,
 ) {
   return {
+    wheel,
     p: b.translation(),
     q: b.rotation(),
     v: b.linvel(),
@@ -131,7 +136,8 @@ function sample(
 export type Frame = { bots: ReturnType<typeof sample>[]; hit: boolean };
 export type Run = { frames: Frame[]; result: string };
 export function duel(job: Job): Run {
-  const ai = brain(job),
+  const ai = brain(job, "Kiro"),
+    rival = job.opponent ? brain(job.opponent, "Oni") : undefined,
     world = new R.World({ x: 0, y: -9.81, z: 0 });
   try {
     world.timestep = 1 / HZ;
@@ -140,7 +146,10 @@ export function duel(job: Job): Run {
         .setTranslation(0, -0.24, 0)
         .setFriction(0.04),
     );
-    const builds = [job.build, { mass: 8, power: 49, grip: 0.78 }];
+    const builds = [
+      job.build,
+      job.opponent?.build ?? { mass: 8, power: 49, grip: 0.78 },
+    ];
     const bots = builds.map((params, i) => {
       const b = world.createRigidBody(
         R.RigidBodyDesc.dynamic()
@@ -154,12 +163,13 @@ export function duel(job: Job): Run {
         R.ColliderDesc.roundCuboid(0.74, 0.315, 0.58, 0.035)
           .setMass(params.mass)
           .setFriction(0.06)
-          .setRestitution(0.17),
+          .setRestitution(rival ? 0.49 : 0.17),
         b,
       );
       return b;
     });
     const frames: Frame[] = [];
+    const roll = [0, 0];
     let result = "Empate · tiempo agotado",
       end = Infinity,
       cmds: Command[] = [],
@@ -169,18 +179,20 @@ export function duel(job: Job): Run {
       if (n % 3 === 0)
         cmds = [
           ai.decide(sensors[0]),
-          {
-            drive: n < 21 ? 0.3 : 1,
-            turn: clamp(sensors[1].angulo * 1.25),
-            line: 0,
-          },
+          rival
+            ? rival.decide(sensors[1])
+            : {
+                drive: n < 21 ? 0.3 : 1,
+                turn: clamp(sensors[1].angulo * 1.25),
+                line: 0,
+              },
         ];
       let contact = false;
       world.contactPair(bots[0].collider(0), bots[1].collider(0), (m) => {
         if (m.numSolverContacts()) contact = true;
       });
       frames.push({
-        bots: bots.map((b, i) => sample(b, sensors[i], cmds[i])),
+        bots: bots.map((b, i) => sample(b, sensors[i], cmds[i], roll[i])),
         hit: contact && !touch,
       });
       touch = contact;
@@ -196,10 +208,16 @@ export function duel(job: Job): Run {
       if (n >= end) break;
       bots.forEach((b, i) => propel(b, builds[i], cmds[i]));
       world.step();
+      bots.forEach((b, i) => {
+        const v = b.linvel(),
+          { c, s } = axes(b);
+        roll[i] -= (c * v.x - s * v.z) / (0.31 * HZ);
+      });
     }
     return { frames, result };
   } finally {
     ai.close();
+    rival?.close();
     world.free();
   }
 }

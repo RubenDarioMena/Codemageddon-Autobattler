@@ -8,41 +8,23 @@
     <script src="/codemirror.min.js"></script>
   </head>
   <body>
-    <header>
-      <img src="/mark.svg" width="40" alt="" />
-      <div class="brand">CODEMAGEDDON</div>
-      <b class="sub">AUTOBATTLER</b>
-      <div class="spacer"></div>
-      <button id="help">
-        <i data-lucide="circle-help"></i><span>Guía rápida</span>
-      </button>
-      <button
-        id="sound"
-        aria-label="Sonido"
-        title="Sonido"
-        aria-pressed="false"
-      >
-        <i data-lucide="volume-x"></i>
-      </button>
-      <button
-        id="full"
-        aria-label="Pantalla completa"
-        title="Pantalla completa"
-      >
-        <i data-lucide="maximize"></i>
-      </button>
-    </header>
     <main>
       <section id="game">
         <div id="arena">
           <div class="arenahead">
             <div>
-              <small><em></em> ARENA 01</small>
-              <h1>Sumo robótico</h1>
+              <small
+                ><img src="/mark.svg" width="24" alt="Codemageddon" /> SUMO /
+                02</small
+              >
+              <h1>Kiro <span>vs</span> Oni</h1>
             </div>
             <div class="switch">
-              <button id="physical" aria-pressed="true">
-                <i data-lucide="box"></i>Física</button
+              <button id="cine" aria-pressed="true">
+                <i data-lucide="clapperboard"></i>Cine
+              </button>
+              <button id="physical" aria-pressed="false">
+                <i data-lucide="box"></i>Mesa</button
               ><button id="scan" aria-pressed="false">
                 <i data-lucide="scan-line"></i>Simulación
               </button>
@@ -53,6 +35,26 @@
             <div class="botname" id="kiro">KIRO</div>
             <div class="botname" id="oni">ONI</div>
             <div id="result" hidden></div>
+          </div>
+          <div id="utilities">
+            <button id="help" title="Guía rápida">
+              <i data-lucide="circle-help"></i>
+            </button>
+            <button
+              id="sound"
+              aria-label="Sonido"
+              title="Sonido"
+              aria-pressed="false"
+            >
+              <i data-lucide="volume-x"></i>
+            </button>
+            <button
+              id="full"
+              aria-label="Pantalla completa"
+              title="Pantalla completa"
+            >
+              <i data-lucide="maximize"></i>
+            </button>
           </div>
           <div class="camera">
             <button id="minus" title="Alejar">
@@ -106,37 +108,62 @@
         </div>
       </section>
       <aside>
-        <nav>
+        <nav aria-label="Documentos">
           <button id="program" aria-pressed="true">
-            <i data-lucide="code-xml"></i>Programa</button
-          ><button id="workshop" aria-pressed="false">
+            <i></i><span>kiro.js</span>
+          </button>
+          <button id="other" aria-pressed="false">
+            <i></i><span>oni.js</span>
+          </button>
+          <button id="workshop" aria-pressed="false">
             <i data-lucide="wrench"></i>Taller
           </button>
         </nav>
-        <div class="unit">
-          <div class="avatar"><i data-lucide="bot"></i></div>
-          <strong>Kiro</strong><small>TU ROBOT</small>
-          <div class="spacer"></div>
-          <button id="restore" title="Restaurar programa">
-            <i data-lucide="rotate-ccw"></i></button
-          ><button id="api" title="Referencia del programa">
-            <i data-lucide="book-open"></i>
-          </button>
+        <div id="edit">
+          <div id="tools">
+            <button id="drive" title="Insertar mover">
+              <i data-lucide="joystick"></i>
+            </button>
+            <button id="turn" title="Insertar giro hacia el rival">
+              <i data-lucide="rotate-cw"></i>
+            </button>
+            <button id="branch" title="Insertar condición">
+              <i data-lucide="git-branch"></i>
+            </button>
+            <button id="function" title="Insertar función">
+              <i data-lucide="square-function"></i>
+            </button>
+            <button id="api" title="Referencia">
+              <i data-lucide="book-open"></i>
+            </button>
+            <div class="spacer"></div>
+            <button id="restore" title="Restaurar programa">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+            <button
+              id="settings"
+              title="Lenguaje, tamaño y ajustes"
+              aria-pressed="false"
+            >
+              <i data-lucide="settings-2"></i>
+            </button>
+          </div>
+          <div id="source"></div>
+          <div id="shortcuts"></div>
         </div>
-        <div id="edit"><div id="source"></div></div>
         <div id="mechanics" hidden>
-          <h2>Configuración del chasis</h2>
+          <h2>Chasis de <span id="owner"></span></h2>
           <label
             >Masa <output></output
             ><input type="range" id="mass" min="4" max="16" step=".5"
           /></label>
           <label
             >Fuerza del motor <output></output
-            ><input type="range" id="power" min="20" max="100" step="2"
+            ><input type="range" id="power" min="20" max="100" step="1"
           /></label>
           <label
             >Agarre <output></output
-            ><input type="range" id="grip" min=".3" max="1.4" step=".05"
+            ><input type="range" id="grip" min=".3" max="1.4" step=".01"
           /></label>
           <p id="force"></p>
           <p>
@@ -149,7 +176,7 @@
         <section id="data">
           <div class="row">
             <i data-lucide="activity"></i>
-            <h2>Telemetría</h2>
+            <h2>Telemetría · <span id="subject">Kiro</span></h2>
             <div class="spacer"></div>
             <span id="hz">20 Hz</span>
           </div>
@@ -177,12 +204,56 @@
         </section>
       </aside>
     </main>
+    <dialog id="library">
+      <form id="saveFn">
+        <button type="button" id="exitLibrary" aria-label="Cerrar">✕</button>
+        <small id="language"></small>
+        <h2>Biblioteca de funciones</h2>
+        <label>Editar<select id="choose"></select></label
+        ><label>Posición<select id="slot"></select></label>
+        <label
+          >Disponible para<select id="scope">
+            <option value="local"></option>
+            <option value="global">Ambos robots</option>
+          </select></label
+        >
+        <label
+          >Nombre<input
+            id="fnName"
+            required
+            pattern="[a-zA-Z_][a-zA-Z_0-9]*"
+            maxlength="30"
+            autocomplete="off"
+        /></label>
+        <label
+          >Cuerpo de la función<textarea
+            id="fnBody"
+            rows="4"
+            required
+            spellcheck="false"
+          ></textarea>
+        </label>
+        <p>
+          Las funciones globales reservan su lugar y desplazan las locales hacia
+          la derecha. Dos o más globales habilitan F6. Al insertar se copia la
+          definición una vez y se escribe la llamada en el cursor.
+        </p>
+        <div id="warning" role="alert"></div>
+        <div class="row">
+          <button type="button" id="deleteFn">Eliminar</button>
+          <div class="spacer"></div>
+          <button id="save">Guardar</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="guide">
       <button id="close" aria-label="Cerrar"><i data-lucide="x"></i></button
       ><small>ARENA 01 / SUMO</small>
-      <h2>Programa a Kiro</h2>
+      <h2>Kiro y Oni</h2>
       <p>
-        Haz que Oni caiga de la plataforma antes de 30 s. Pulsa
+        Programa a cualquiera de los dos para sacar al otro de la plataforma
+        antes de 30 s. El taller cambia el chasis de la pestaña seleccionada.
+        Pulsa
         <b>Ejecutar</b> para probar tu programa. Si ambos siguen arriba, hay
         empate.
       </p>
@@ -201,6 +272,8 @@
           Dirección al rival en radianes respecto al frente. Positiva a la
           izquierda.
         </dd>
+        <dt>centro</dt>
+        <dd>Ángulo hacia el centro de la arena en radianes.</dd>
         <dt>borde · distancia</dt>
         <dd>Metros desde tu centro al borde y al centro del rival.</dd>
         <dt>velocidad · tiempo</dt>
@@ -209,7 +282,9 @@
       <p>
         Prueba <code>mover(0, 0)</code> o cambia el agarre en el taller.
         JavaScript y Python guardan programas independientes en este
-        dispositivo. Usa código propio de confianza.
+        dispositivo. Cambia el lenguaje en Ajustes. Usa código propio de
+        confianza. Los botones F insertan llamadas al editar. Pulsa el icono de
+        biblioteca para asignar funciones.
       </p>
       <p>
         Arrastra la línea de tiempo para inspeccionar un instante. En

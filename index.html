@@ -8,149 +8,188 @@
     <script src="/codemirror.min.js"></script>
   </head>
   <body>
+    <header id="top">
+      <span class="logo" aria-hidden="true">CB</span>
+      <h1>
+        SUMO 02 · KIRO <span>vs</span> ONI
+        <small>duelo de 30 s · plataforma de cartón</small>
+      </h1>
+      <div class="chips">
+        <button
+          id="showData"
+          class="chip"
+          aria-pressed="true"
+          title="Mostrar u ocultar la telemetría"
+        >
+          <i data-lucide="activity"></i>Telemetría
+        </button>
+        <button
+          id="workshopChip"
+          class="chip"
+          aria-pressed="false"
+          title="Chasis del robot seleccionado"
+        >
+          <i data-lucide="wrench"></i>Taller
+        </button>
+        <button id="learn" class="chip" title="Guías interactivas">
+          <i data-lucide="book-open"></i>Guías
+        </button>
+      </div>
+      <button
+        id="help"
+        class="k ki"
+        aria-label="Guía rápida"
+        title="Guía rápida"
+      >
+        <i data-lucide="circle-help"></i>
+      </button>
+      <button
+        id="sound"
+        class="k ki"
+        aria-label="Sonido"
+        title="Sonido"
+        aria-pressed="false"
+      >
+        <i data-lucide="volume-x"></i>
+      </button>
+      <button
+        id="full"
+        class="k ki"
+        aria-label="Pantalla completa"
+        title="Pantalla completa"
+      >
+        <i data-lucide="maximize"></i>
+      </button>
+    </header>
+    <div class="hazard" aria-hidden="true"></div>
     <main>
-      <section id="game">
-        <div id="arena">
-          <div class="arenahead">
-            <div>
-              <small
-                ><img src="/mark.svg" width="24" alt="Codemageddon" /> SUMO /
-                02</small
-              >
-              <h1>Kiro <span>vs</span> Oni</h1>
-            </div>
-            <div class="switch">
-              <button id="cine" aria-pressed="true">
-                <i data-lucide="clapperboard"></i>Cine
-              </button>
-              <button id="physical" aria-pressed="false">
-                <i data-lucide="box"></i>Mesa</button
-              ><button id="scan" aria-pressed="false">
-                <i data-lucide="scan-line"></i>Simulación
-              </button>
-            </div>
-          </div>
-          <div id="view">
-            <canvas id="world" aria-label="Arena de sumo 3D"></canvas>
-            <div class="botname" id="kiro">KIRO</div>
-            <div class="botname" id="oni">ONI</div>
-            <div id="result" hidden></div>
-          </div>
-          <div id="utilities">
-            <button id="help" title="Guía rápida">
-              <i data-lucide="circle-help"></i>
-            </button>
-            <button
-              id="sound"
-              aria-label="Sonido"
-              title="Sonido"
-              aria-pressed="false"
-            >
-              <i data-lucide="volume-x"></i>
-            </button>
-            <button
-              id="full"
-              aria-label="Pantalla completa"
-              title="Pantalla completa"
-            >
-              <i data-lucide="maximize"></i>
-            </button>
-          </div>
-          <div class="camera">
-            <button id="minus" title="Alejar">
-              <i data-lucide="minus"></i></button
-            ><button id="plus" title="Acercar">
-              <i data-lucide="plus"></i></button
-            ><button id="home" title="Centrar cámara">
-              <i data-lucide="focus"></i>
-            </button>
-          </div>
-          <div class="hint">
-            <i data-lucide="mouse"></i> Arrastra para girar
-          </div>
-          <output id="angles" hidden></output>
-          <div id="legend" hidden>
-            ◈ Centro de masa　┄ Rival　<span>➜ Velocidad</span>
+      <section id="arena" aria-label="Arena">
+        <div id="view">
+          <canvas id="world" aria-label="Arena de sumo 3D"></canvas>
+          <div class="botname" id="kiro">KIRO</div>
+          <div class="botname" id="oni">ONI</div>
+          <div id="result" hidden></div>
+        </div>
+        <div class="hud views">
+          <div class="seg" role="group" aria-label="Vista de la arena">
+            <button id="cine" aria-pressed="true">CINE</button
+            ><button id="physical" aria-pressed="false">MESA</button
+            ><button id="scan" aria-pressed="false">SIMULACIÓN</button>
           </div>
         </div>
-        <div id="transport">
-          <div class="rail">
-            <output id="clock">00:00.00</output
-            ><input
+        <div class="hud goal">
+          <span class="lbl">Meta del duelo</span>
+          <span>Saca al rival de la plataforma</span>
+          <span id="specs" class="mono"></span>
+        </div>
+        <div class="knobs">
+          <button id="plus" class="knob" title="Acercar" aria-label="Acercar">
+            <i data-lucide="plus"></i>
+          </button>
+          <button id="minus" class="knob" title="Alejar" aria-label="Alejar">
+            <i data-lucide="minus"></i>
+          </button>
+          <button
+            id="home"
+            class="knob"
+            title="Centrar cámara"
+            aria-label="Centrar cámara"
+          >
+            <i data-lucide="focus"></i>
+          </button>
+        </div>
+        <output id="angles" hidden></output>
+        <div id="legend" hidden>
+          ◈ Centro de masa　┄ Rival　<span>➜ Velocidad</span>
+        </div>
+        <ol id="events" aria-label="Sucesos recientes"></ol>
+        <div id="transport" role="group" aria-label="Mandos de la repetición">
+          <button id="play" class="k run" disabled>
+            <i data-lucide="play"></i> Ejecutar
+          </button>
+          <button id="reset" class="k stop" title="Detener y volver al inicio">
+            <i data-lucide="square"></i> Detener
+          </button>
+          <button
+            id="step"
+            class="k ki amber"
+            title="Avanzar un paso"
+            aria-label="Avanzar un paso"
+          >
+            <i data-lucide="step-forward"></i>
+          </button>
+          <div
+            class="seg"
+            role="group"
+            aria-label="Velocidad de reproducción"
+            id="speed"
+          >
+            <button data-speed=".25" aria-pressed="false">¼×</button
+            ><button data-speed=".5" aria-pressed="false">½×</button
+            ><button data-speed="1" aria-pressed="true">1×</button
+            ><button data-speed="2" aria-pressed="false">2×</button
+            ><button data-speed="4" aria-pressed="false">4×</button>
+          </div>
+          <output id="clock" class="readout">T+00:00.00</output>
+          <div class="spacer"></div>
+          <span id="status" role="status">Preparando</span>
+        </div>
+        <div id="timeline" role="group" aria-label="Línea de tiempo del duelo">
+          <b id="now">0:00.00</b>
+          <div class="track">
+            <div id="marks" aria-hidden="true"></div>
+            <input
               aria-label="Línea de tiempo"
               type="range"
               min="0"
               max="1800"
               value="0"
               id="time"
-            /><output id="duration">00:30.00</output>
+            />
           </div>
-          <div class="row">
-            <button id="play" disabled>
-              <i data-lucide="play"></i> Ejecutar
-            </button>
-            <button id="reset" title="Reiniciar">
-              <i data-lucide="rotate-ccw"></i>
-            </button>
-            <button id="step" title="Avanzar un paso">
-              <i data-lucide="step-forward"></i>
-            </button>
-            <select id="speed" aria-label="Velocidad de reproducción">
-              <option value=".25">0.25×</option>
-              <option value=".5">0.5×</option>
-              <option selected value="1">1×</option>
-              <option value="2">2×</option>
-              <option value="4">4×</option>
-            </select>
-            <button id="learn" title="Guías interactivas">
-              <i data-lucide="book-open"></i> Guías
-            </button>
-            <div class="spacer"></div>
-            <span id="status" role="status">Preparando</span>
-          </div>
+          <span id="duration">0:30.00</span>
         </div>
       </section>
-      <aside>
-        <nav aria-label="Documentos">
-          <button id="program" aria-pressed="true">
-            <i></i><span>kiro.js</span>
+      <div class="divider" aria-hidden="true"><span>⠿</span></div>
+      <aside aria-label="Ventana de código">
+        <header class="codehead">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <i data-lucide="code-xml"></i>
+          <h2>CÓDIGO</h2>
+          <nav aria-label="Documentos">
+            <button id="program" class="tab" aria-pressed="true">
+              <i></i><span>kiro.js</span>
+            </button>
+            <button id="other" class="tab" aria-pressed="false">
+              <i></i><span>oni.js</span>
+            </button>
+            <button id="workshop" class="tab" aria-pressed="false">
+              <i data-lucide="wrench"></i>taller
+            </button>
+          </nav>
+          <button id="api" class="e" title="Referencia" aria-label="Referencia">
+            <i data-lucide="book-open"></i>
           </button>
-          <button id="other" aria-pressed="false">
-            <i></i><span>oni.js</span>
+          <button
+            id="settings"
+            class="e"
+            title="Ajustes del editor: lenguaje, tamaño de letra y contraste"
+            aria-label="Ajustes del editor"
+            aria-pressed="false"
+          >
+            <i data-lucide="settings-2"></i>
           </button>
-          <button id="workshop" aria-pressed="false">
-            <i data-lucide="wrench"></i>Taller
+          <button
+            id="maximize"
+            class="e"
+            title="Maximizar el código"
+            aria-label="Maximizar el código"
+            aria-pressed="false"
+          >
+            <i data-lucide="maximize-2"></i>
           </button>
-        </nav>
+        </header>
         <div id="edit">
-          <div id="tools">
-            <button id="drive" title="Insertar mover">
-              <i data-lucide="joystick"></i>
-            </button>
-            <button id="turn" title="Insertar giro hacia el rival">
-              <i data-lucide="rotate-cw"></i>
-            </button>
-            <button id="branch" title="Insertar condición">
-              <i data-lucide="git-branch"></i>
-            </button>
-            <button id="function" title="Insertar función">
-              <i data-lucide="square-function"></i>
-            </button>
-            <button id="api" title="Referencia">
-              <i data-lucide="book-open"></i>
-            </button>
-            <div class="spacer"></div>
-            <button id="restore" title="Restaurar programa">
-              <i data-lucide="rotate-ccw"></i>
-            </button>
-            <button
-              id="settings"
-              title="Lenguaje, tamaño y ajustes"
-              aria-pressed="false"
-            >
-              <i data-lucide="settings-2"></i>
-            </button>
-          </div>
           <div id="source"></div>
           <div id="shortcuts"></div>
         </div>
@@ -173,71 +212,113 @@
             Más masa dificulta el empuje del rival, pero reduce la aceleración.
             El agarre limita la fuerza que llega al suelo.
           </p>
-          <button id="factory">Restablecer chasis</button>
+          <button id="factory" class="k">Restablecer chasis</button>
         </div>
         <div id="error" role="alert" hidden></div>
-        <section id="data">
-          <div class="row">
-            <i data-lucide="activity"></i>
-            <h2>Telemetría · <span id="subject">Kiro</span></h2>
-            <div class="spacer"></div>
-            <span id="hz">20 Hz</span>
-          </div>
-          <div id="readings">
-            <button
-              id="bearing"
-              title="Aprender a leer angulo"
-              aria-label="Aprender a leer angulo"
-            >
-              <svg viewBox="-45 -45 90 90" aria-hidden="true">
-                <circle r="34" stroke="#476176" fill="#0a1520" />
-                <path
-                  d="M-34 0H34 M0 -34V34"
-                  stroke="#334351"
-                  stroke-dasharray="3 3"
-                />
-                <path d="M0 -10V-34" stroke="currentColor" stroke-width="2" />
-                <path id="arc" stroke="#ffc464" stroke-width="3" fill="none" />
-                <g id="ray">
-                  <path
-                    d="M0 -9V-32"
-                    stroke="#ffc464"
-                    stroke-width="1.6"
-                    stroke-dasharray="3 2"
-                  />
-                  <circle cy="-34" r="5" fill="#ffc464" />
-                </g>
-                <path d="M0 -10L8 8L0 5L-8 8Z" fill="currentColor" />
-              </svg>
-            </button>
-            <div id="values">
-              <div><span>angulo</span><strong id="bearingRad"></strong></div>
-              <div><span>Rival</span><strong id="side"></strong></div>
-              <div><span>distancia</span><strong id="distance"></strong></div>
-              <div><span>borde</span><strong id="edge"></strong></div>
-              <div><span>velocidad</span><strong id="velocity"></strong></div>
-              <div><span>centro</span><strong id="center"></strong></div>
-            </div>
-          </div>
-          <div class="row" id="instruction">
-            <button
-              id="backLine"
-              title="Cambio de línea anterior"
-              aria-label="Cambio de línea anterior"
-            >
-              ‹
-            </button>
-            <button id="locate" title="Mostrar la orden en el editor"></button>
-            <button
-              id="nextLine"
-              title="Cambio de línea siguiente"
-              aria-label="Cambio de línea siguiente"
-            >
-              ›
-            </button>
-          </div>
-        </section>
+        <div id="dock"></div>
+        <footer class="codefoot">
+          <span id="attempt">Exhibición · sumo 02</span>
+          <button id="restore" class="link">Restaurar programa inicial</button>
+        </footer>
       </aside>
+      <section id="data" class="win floating" aria-label="Telemetría">
+        <span class="tor" style="left: 6px; top: 6px"></span
+        ><span class="tor" style="right: 6px; top: 6px"></span>
+        <header class="winhead" title="Arrastra para mover">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <h2>Telemetría · <span id="subject">Kiro</span></h2>
+          <span id="hz">20 Hz</span>
+          <button
+            class="e dockbtn"
+            data-win="data"
+            title="Anclar a la ventana de código"
+            aria-label="Anclar a la ventana de código"
+          ></button>
+        </header>
+        <div id="readings">
+          <button
+            id="bearing"
+            title="Aprender a leer angulo"
+            aria-label="Aprender a leer angulo"
+          >
+            <svg viewBox="-45 -45 90 90" aria-hidden="true">
+              <circle r="34" stroke="#2f6a66" stroke-width="2" fill="#031014" />
+              <path
+                d="M-34 0H34 M0 -34V34"
+                stroke="#173a3d"
+                stroke-dasharray="3 3"
+              />
+              <path d="M0 -10V-34" stroke="currentColor" stroke-width="2" />
+              <path id="arc" stroke="#ffcf7a" stroke-width="3" fill="none" />
+              <g id="ray">
+                <path
+                  d="M0 -9V-32"
+                  stroke="#ffcf7a"
+                  stroke-width="1.6"
+                  stroke-dasharray="3 2"
+                />
+                <circle cy="-34" r="5" fill="#ffcf7a" />
+              </g>
+              <path d="M0 -10L8 8L0 5L-8 8Z" fill="currentColor" />
+            </svg>
+          </button>
+          <div id="values">
+            <div><span>angulo</span><strong id="bearingRad"></strong></div>
+            <div><span>rival</span><strong id="side"></strong></div>
+            <div><span>distancia</span><strong id="distance"></strong></div>
+            <div><span>borde</span><strong id="edge"></strong></div>
+            <div><span>velocidad</span><strong id="velocity"></strong></div>
+            <div><span>centro</span><strong id="center"></strong></div>
+          </div>
+        </div>
+        <div class="row" id="instruction">
+          <button
+            id="backLine"
+            class="e"
+            title="Cambio de línea anterior"
+            aria-label="Cambio de línea anterior"
+          >
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <button id="locate" title="Mostrar la orden en el editor"></button>
+          <button
+            id="nextLine"
+            class="e"
+            title="Cambio de línea siguiente"
+            aria-label="Cambio de línea siguiente"
+          >
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+      </section>
+      <section id="panel" class="win docked" aria-label="Panel de pestañas">
+        <div
+          class="winhead tabsrow"
+          role="tablist"
+          aria-label="Pestañas del panel"
+        >
+          <span
+            class="grip"
+            aria-hidden="true"
+            title="Arrastra para mover la ventana flotante"
+            >⠿</span
+          >
+          <div id="ptabs"></div>
+          <button
+            id="addTab"
+            class="e"
+            title="Añadir pestaña"
+            aria-label="Añadir pestaña"
+            aria-haspopup="menu"
+          >
+            <i data-lucide="plus"></i>
+          </button>
+          <div class="spacer"></div>
+          <button class="e dockbtn" data-win="panel"></button>
+        </div>
+        <div id="addMenu" role="menu" aria-label="Añadir pestaña" hidden></div>
+        <div id="pbody"></div>
+      </section>
     </main>
     <dialog id="library">
       <form id="saveFn">

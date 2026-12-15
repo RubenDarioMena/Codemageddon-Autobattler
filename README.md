@@ -8,7 +8,7 @@ Programa a ambos pilotos para disputar un duelo en una plataforma de cartón. Ti
 
 ## Guías interactivas
 
-Abre **Guías** en la barra de reproducción. El duelo se pausa y conserva la posición de la cámara. La brújula abre directamente la práctica de ángulo. También puedes descargar cada HTML y abrirlo por separado.
+Abre **Guías** en la cabecera. El duelo se pausa y conserva la posición de la cámara. La brújula abre directamente la práctica de ángulo. También puedes descargar cada HTML y abrirlo por separado.
 
 | Guía | Prácticas |
 |---|---|
@@ -24,9 +24,17 @@ Cada práctica representa una decisión con lecturas que puedes modificar. Carre
 
 1. Con Node.js 24 y npm, ejecuta `npm ci` y después `npm run dev`. Abre la dirección local que indica Vite en un navegador con WebGL 2.
 2. Pulsa **Ejecutar**. La vista **Cine** sigue el punto medio entre los robots. **Mesa** muestra todo el disco. **Simulación** enseña orientación, centros de masa y velocidades. Las tres reproducen los mismos pasos de Rapier.
-3. Selecciona Kiro y pulsa dos veces **›** bajo los sensores desde el inicio del programa de ejemplo. A los 1,65 s, el rival está a 1,59 m y el borde a 2,13 m. Se cumplen las dos condiciones de la finta. La línea 6 pide `mover(-1, -1)`. Pulsa la orden para localizarla. Las flechas saltan entre cambios de línea y se adaptan al piloto y al programa seleccionados. El taller ajusta masa, fuerza de motor y agarre para el robot seleccionado.
+3. Selecciona Kiro y pulsa dos veces **›** en la ventana de telemetría desde el inicio del programa de ejemplo. A los 1,65 s, el rival está a 1,59 m y el borde a 2,13 m. Se cumplen las dos condiciones de la finta. La línea 6 pide `mover(-1, -1)`. Pulsa la orden para localizarla. Las flechas saltan entre cambios de línea y se adaptan al piloto y al programa seleccionados. El **Taller** de la cabecera ajusta masa, fuerza de motor y agarre para el robot seleccionado.
 4. Kiro (7 kg) entra en diagonal y pivota marcha atrás cuando el rival está cerca del borde junto a él. Oni (10 kg) alterna el empuje con una retirada y recupera el centro si pierde contacto junto al límite. Ambos programas son editables. Prueba a cambiar el umbral de 2,2 m o la duración de los ciclos de Oni.
-5. Abre el botón de ajustes de la botonera gris para cambiar el lenguaje, tamaño y vista del editor. El navegador conserva un documento por piloto y lenguaje si tiene almacenamiento disponible. Los programas anteriores del prototipo 01 permanecen en sus claves originales. Los parámetros del taller se reinician al recargar.
+5. Abre el engranaje de la cabecera del código para cambiar el lenguaje, tamaño y vista del editor. El navegador conserva un documento por piloto y lenguaje si tiene almacenamiento disponible. Los programas anteriores del prototipo 01 permanecen en sus claves originales. Los parámetros del taller se reinician al recargar.
+
+## Interfaz K9
+
+La arena ocupa la izquierda. Encima de su línea de tiempo están los mandos de la repetición: Ejecutar o Pausar, Detener (vuelve al inicio), paso a paso, velocidad y el reloj `T+`. La línea de tiempo marca cada contacto en cian y el final del duelo en rojo. Los últimos sucesos aparecen sobre ella; al pulsarlos saltas a ese instante.
+
+La ventana de código usa la botonera de trunk. Sus placas metálicas insertan estructuras del lenguaje, y las del sumo insertan órdenes de motor, sensores, la maniobra de borde y una función de ejemplo. Una esquina marcada indica que hay variantes: mantén pulsado o haz clic derecho para verlas. Debajo está la barra de edición: deshacer, portapapeles, selección, plegado y mover líneas.
+
+La telemetría y el panel de pestañas (Inspector, Consola y Sucesos) se pueden anclar a la ventana de código o dejar flotando sobre la arena, donde se arrastran por su cabecera. El panel flotante también cambia de tamaño. Con **+** se añaden pestañas cerradas. El Inspector muestra las lecturas del instante y las inserta en el cursor al pulsarlas. El botón de maximizar deja solo el código.
 
 ## Cómo leer la repetición
 
@@ -36,7 +44,7 @@ El frente de la brújula siempre apunta arriba y el punto amarillo marca al riva
 
 ## Biblioteca de funciones
 
-La biblioteca se abre con el botón a la derecha de F1–F5. También se puede hacer clic derecho en una ranura. Escribe un nombre y el cuerpo de una función sin parámetros, elige una posición y guárdala para un robot o para ambos. Las funciones de cada lenguaje son independientes.
+La biblioteca se abre con el botón a la derecha de F1–F6. También se puede hacer clic derecho en una ranura. Escribe un nombre y el cuerpo de una función sin parámetros, elige una posición y guárdala para un robot o para ambos. Las funciones de cada lenguaje son independientes.
 
 Las posiciones globales son fijas. Una local desplazada ocupa el siguiente espacio libre. Dos o más globales habilitan F6. Si falta espacio, el cambio se rechaza sin eliminar nada. La botonera y las teclas F insertan una llamada en el programa. La primera inserción también copia la definición al principio del documento si aún no existe. Editar la biblioteca después conserva el código ya insertado. Algunos navegadores reservan teclas de función, en cuyo caso usa los botones.
 
@@ -67,4 +75,4 @@ El programa completo se evalúa 20 veces por segundo. Las variables locales se r
 
 ## Procedencia
 
-Interfaz inspirada en R8. El editor, el lenguaje y el intérprete en `vendor/` proceden de [Code-Battles_lite, trunk 6330c0e](https://github.com/RubenDarioMena/Code-Battles_lite/tree/6330c0ed5ff91e79f2d16f05c91bbefc281ee232/paquetes). El paquete local de CodeMirror conserva sus avisos en [public/LICENSES.txt](public/LICENSES.txt). Las dependencias de npm se fijan en `package-lock.json`.
+Interfaz K9, basada en el prototipo R8 de Code-Battles_lite (rama `UI-prototype-1`) con acentos de óxido. El editor, el lenguaje y el intérprete en `vendor/` proceden de [Code-Battles_lite, trunk 6330c0e](https://github.com/RubenDarioMena/Code-Battles_lite/tree/6330c0ed5ff91e79f2d16f05c91bbefc281ee232/paquetes). El paquete local de CodeMirror conserva sus avisos en [public/LICENSES.txt](public/LICENSES.txt). Las dependencias de npm se fijan en `package-lock.json`.

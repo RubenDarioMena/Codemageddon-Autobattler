@@ -52,6 +52,19 @@ import {
 import type { Run, Frame } from "./duel";
 import { createScene } from "./art";
 
+import { startWorker } from "./client";
+import { startRace } from "./race/app";
+
+const racing =
+  location.hash === "#carreras" ||
+  (!location.hash && document.body.dataset.start === "race");
+window.addEventListener("hashchange", () => {
+  if (["", "#sumo", "#carreras"].includes(location.hash)) location.reload();
+});
+if (racing) startRace();
+else startSumo();
+
+function startSumo() {
 const $ = (id: string) => document.getElementById(id)!;
 const input = (id: string) => $(id) as HTMLInputElement;
 const press = (id: string, on: boolean) =>
@@ -436,9 +449,7 @@ function simulate(auto: boolean, initial = false, singleStep = false) {
     code: docs[key(i, languages[i])].texto,
     lang: languages[i],
   }));
-  worker = new Worker(new URL("./worker.ts", import.meta.url), {
-    type: "module",
-  });
+  worker = startWorker();
   worker.onmessage = ({ data }) => {
     stopWorker();
     if (data.error) return fail(data.error);
@@ -584,3 +595,5 @@ for (const el of document.querySelectorAll<HTMLButtonElement>(
   "#lessons [data-mode]",
 ))
   el.onclick = () => learn(el.dataset.mode!);
+
+}

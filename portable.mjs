@@ -41,3 +41,8 @@ html = html
       "</script>",
   );
 writeFileSync("dist/Codemageddon-Autobattler.html", html);
+// Same offline build with the race workspace selected at startup.
+writeFileSync(
+  "dist/Codemageddon-Carreras.html",
+  html.replace('<body data-start="sumo">', '<body data-start="race">'),
+);

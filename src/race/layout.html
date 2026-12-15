@@ -1,0 +1,173 @@
+<section id="game">
+  <div class="raceBar">
+    <a href="#sumo" class="back"><i data-lucide="arrow-left"></i>Sumo</a>
+    <div class="tracks">
+      <button id="asfalto"><i data-lucide="flag"></i>Asfalto</button>
+      <button id="tierra"><i data-lucide="mountain"></i>Tierra</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="tracks">
+      <button id="practice">Práctica</button>
+      <button id="chaos"><i data-lucide="zap"></i>Caos</button>
+    </div>
+  </div>
+  <div class="raceStage">
+    <canvas
+      id="raceCanvas"
+      aria-label="Circuito 3D de buggies programables"
+    ></canvas>
+    <div class="hudTop">
+      <div class="hudRank"><strong id="position">6</strong> / 6</div>
+      <div>
+        <small id="trackname">APEX · 01</small><b id="lap">Vuelta 1 / 2</b>
+      </div>
+    </div>
+    <canvas
+      id="map"
+      width="320"
+      height="200"
+      aria-label="Mapa del circuito"
+    ></canvas>
+    <div id="podium" hidden></div>
+    <div class="hudBottom">
+      <div class="hudSpeed"><strong id="kmh">0</strong> km/h</div>
+      <div class="gauges">
+        <span>CHASIS</span>
+        <div><i id="life"></i></div>
+        <span>TURBO</span>
+        <div><i id="fuel"></i></div>
+      </div>
+    </div>
+    <span id="delta" hidden></span>
+    <span id="message"></span>
+    <div class="raceCam">
+      <button id="cameraMode">
+        <i data-lucide="video"></i><span>Seguir</span>
+      </button>
+      <button id="wide" title="Ampliar carrera" aria-label="Ampliar carrera">
+        <i data-lucide="maximize"></i>
+      </button>
+    </div>
+  </div>
+  <div id="transport">
+    <div class="rail">
+      <span id="clock">0.00 s</span
+      ><input
+        id="time"
+        aria-label="Tiempo de carrera"
+        type="range"
+        min="0"
+        max="1"
+        value="0"
+      /><span id="duration"></span>
+    </div>
+    <div class="row">
+      <button id="play" disabled>Preparando</button>
+      <button
+        id="rewind"
+        title="Volver a la salida"
+        aria-label="Volver a la salida"
+      >
+        <i data-lucide="rotate-ccw"></i>
+      </button>
+      <button
+        id="step"
+        title="Avanzar un turno (0.1 s)"
+        aria-label="Avanzar un turno"
+      >
+        <i data-lucide="step-forward"></i>
+      </button>
+      <select id="speed" aria-label="Velocidad de reproducción">
+        <option value=".25">¼×</option>
+        <option value=".5">½×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+      </select>
+      <span class="spacer"></span>
+      <button id="action" title="Siguiente choque, salto o módulo de Kiro">
+        <i data-lucide="fast-forward"></i><span>Acción</span>
+      </button>
+    </div>
+  </div>
+</section>
+<aside>
+  <nav>
+    <button id="program"><i></i><span>kiro.js</span></button>
+    <button id="garage"><i data-lucide="wrench"></i>Taller</button>
+    <button id="rules"><i data-lucide="book-open"></i>Guía</button>
+  </nav>
+  <div id="edit">
+    <div class="raceTools">
+      <button id="language" title="Cambiar lenguaje">JS ⇄ Python</button>
+      <button id="starter" title="Recuperar ejemplo">Ejemplo</button>
+      <span class="spacer"></span><small>10 Hz</small>
+    </div>
+    <div id="source"></div>
+  </div>
+  <div id="parts" class="raceSheet" hidden>
+    <small id="eventName"></small>
+    <h2>Presupuesto <b id="credits"></b></h2>
+    <p>El saldo es por reto. Puedes cambiar de piezas sin perder créditos.</p>
+    <div id="sliders"></div>
+    <label for="module">Módulo de Caos</label>
+    <select id="module"></select>
+    <p id="description"></p>
+    <button id="defaultKit">Equipamiento inicial</button>
+  </div>
+  <div id="manual" class="raceSheet" hidden>
+    <small>CARRERAS / PRIMER RETO</small>
+    <h2>Gana dos vueltas con tu código</h2>
+    <p>
+      Prueba el ejemplo. Vuelve a la salida y cambia el tiempo de arranque de 1
+      a 5. Compara cuándo alcanza Kiro al grupo. Avanza un turno con el botón de
+      paso. Si cambias el programa o el equipo, verás cuántos metros le sacas a
+      tu intento anterior en el mismo reto. Acción salta al siguiente contacto,
+      aterrizaje o activación.
+    </p>
+    <button id="lessonsRace">
+      <i data-lucide="book-open"></i>5 prácticas de carreras
+    </button>
+    <h3>Una decisión cada 0.1 s</h3>
+    <p>
+      El programa empieza una vez y conserva sus variables. Cada vuelta del
+      <code>while</code> principal lee sensores, da órdenes y avanza seis pasos
+      de física. Los ciclos internos son cálculos. La última orden de movimiento
+      gana. Si la omites, el carro rueda por inercia.
+    </p>
+    <h3>mover(avance, giro)</h3>
+    <p>
+      Ambos valores van de −1 a 1. Avance positivo acelera y negativo da
+      reversa. Giro positivo va a la izquierda, como en sumo.
+      <code>pista</code> es el ángulo hacia un punto por delante en el centro
+      del trazado. Multiplicarlo aumenta tu corrección.
+    </p>
+    <h3>impulso() · activar()</h3>
+    <p>
+      El turbo funciona en suelo y se recarga al soltarlo. Para volver a
+      encenderlo necesitas más de 12 puntos. En Caos, activa el módulo decidido
+      en el taller. Pulso y Lazo necesitan un rival delante. Los saltos
+      dificultan conectarlos. Cometa busca al siguiente carro por delante. Tinta
+      se queda detrás.
+    </p>
+    <h3>Choques y boxes</h3>
+    <p>
+      Los golpes abollan el carro y reducen potencia hasta un 45 %. Cruza la
+      franja verde a la derecha tras la meta, a menos de 14 m/s, para reparar 45
+      puntos por segundo. Gana quien complete dos vueltas primero. Tienes 80 s
+      para llegar.
+    </p>
+    <h3>Sensores</h3>
+    <div id="dictionary"></div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <section class="raceReadout">
+    <div class="row">
+      <b>Decisión</b
+      ><button id="moreSensors" aria-expanded="false">Ver todos</button
+      ><span class="spacer"></span><small id="stamp">En parrilla</small>
+    </div>
+    <div class="values" id="values"></div>
+    <div id="command"></div>
+  </section>
+</aside>

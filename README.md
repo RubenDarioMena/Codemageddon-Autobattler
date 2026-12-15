@@ -1,6 +1,63 @@
 # Codemageddon: Autobattler
 
-**Prototipo 02 · Kiro vs Oni**
+## Prototipo 03 · Carreras
+
+Abre **Carreras ↗** desde sumo o usa la ruta `/#carreras` en el servidor local. La compilación portátil genera también `dist/Codemageddon-Carreras.html`, que empieza directamente en la parrilla. Ambos HTML contienen el juego completo y las guías.
+
+![Kiro saltando con el pelotón en el circuito de tierra](docs/carreras.png)
+
+Tienes dos vueltas y 80 segundos. Kiro es el número 07, de color amarillo. Cinco rivales autónomos compiten con el mismo presupuesto máximo que tú. En **Práctica** puedes empujar y usar el turbo. **Caos** añade módulos programables. Cambia las piezas en **Taller** y pulsa **Ejecutar**. El navegador guarda por separado el código de cada circuito, modalidad y lenguaje. Las piezas y el intento anterior se conservan durante la sesión de carreras.
+
+| Circuito | Práctica | Caos | Qué probar |
+|---|---:|---:|---|
+| Asfalto · Apex | 6 cr | 9 cr | Salir entre dos rivales y disputar la primera curva. |
+| Tierra · Dust | 8 cr | 11 cr | Usar los desniveles para despegar y medir la pérdida de agarre al aterrizar. |
+
+### Primer experimento
+
+Selecciona **Tierra → Caos** con las piezas iniciales. Prueba el ejemplo. Después cambia únicamente `tiempo < 1` por `tiempo < 0.4` y ejecuta. En la versión de referencia, Kiro pasa de segundo en 77.12 s a primero en 75.52 s. El indicador compara la distancia recorrida con tu intento anterior en ese reto. Al terminar muestra su posición y tiempo. **Acción** busca el siguiente impacto, aterrizaje o activación de Kiro. **Seguir** alterna entre tres cámaras. Arrastra para orbitar, usa la rueda para acercarte y haz doble clic para restablecer el encuadre.
+
+### El reloj del programa
+
+En carreras, tu programa arranca una sola vez. Cada iteración de un `while` principal representa un turno de 0.1 s. Los sensores se leen una vez al principio, las órdenes se combinan y después se simulan seis pasos de física. El botón de avance salta al siguiente turno. La velocidad de reproducción no altera esta regla.
+
+```js
+let turnos = 0;
+while (tiempo < 5) {
+  mover(1, pista * 1.7);
+  turnos++;
+}
+// Al llegar aquí, turnos vale 50.
+while (true) {
+  mover(1, pista * 1.7);
+  if (!aire) impulso();
+  if (listo && distancia < 12) activar();
+}
+```
+
+Puedes usar JavaScript o el subconjunto de Python del editor. Las variables sobreviven entre turnos. Los bucles internos y las funciones son cálculos del turno actual. Un ciclo interno infinito agota las 5000 instrucciones disponibles. Si el programa se acaba antes de la meta, el editor indica que necesita un ciclo permanente. Sumo mantiene su modelo original de 20 decisiones implícitas por segundo.
+
+| Entrada u orden | Significado en carreras |
+|---|---|
+| `mover(avance, giro)` | Dos números entre −1 y 1. Positivo avanza y gira a la izquierda, como en sumo. Gana la última llamada. Si se omite, ruedas por inercia. |
+| `pista`, `angulo`, `distancia` | Radianes hacia el centro del trazado por delante, radianes hacia el rival activo más cercano y distancia horizontal en metros. Sin rivales activos se leen 0 rad y 1000 m. |
+| `lateral`, `borde`, `meta` | Desplazamiento al lado derecho del centro, distancia al borde más cercano y metros desde la meta, negativos durante la mitad de vuelta de aproximación. |
+| `aire`, `pendiente`, `velocidad` | Pérdida de contacto, desnivel por metro en los siguientes 4 m y rapidez horizontal en m/s. |
+| `tiempo`, `vuelta`, `puesto` | Segundos simulados, vuelta y posición. |
+| `impulso()`, `turbo` | Pide turbo en el suelo. Necesita más de 12 puntos para arrancar. Consume 36 por segundo y recupera 5 por segundo inactivo. |
+| `activar()`, `listo` | Solicita el módulo equipado. Listo indica que acabó la recarga. Si no hay un rival válido para el módulo, no se gasta la carga. |
+| `vida`, `boxes` | Integridad de 0 a 100 y presencia en la franja verde a la derecha tras la meta. Para recuperar 45 puntos por segundo, cruza con las ruedas en el suelo a menos de 14 m/s. |
+
+Los módulos de Caos son **Pulso** (2 créditos, desvío), **Tinta** (2, derrape en un charco persistente), **Lazo** (3, resorte entre carros) y **Cometa** (5, esfera que lanza al rival al aire). Recuperar integridad devuelve potencia. Con el chasis a cero queda un 55 % del empuje del motor.
+
+### Alcance físico
+
+Rapier integra gravedad y contactos entre chasis a 60 Hz. El guiado es libre dentro de los límites de pista. Un modelo arcade calcula el agarre, el rebote vertical y las barreras a partir del trazado. La rotación física está limitada al giro horizontal. La inclinación, el movimiento de las ruedas y las abolladuras son visuales. El colisionador conserva su forma. El modelo procedural toma como referencia el [tubular de assets-3d](https://github.com/RubenDarioMena/Code-Battles_lite/tree/706c6738c58eba60312ca98b9228a2628d2edc71/arte/blender/vehiculo-tubular).
+
+`npm test` verifica el reloj y la memoria, los presupuestos de equipo y de ejecución, las cuatro combinaciones de circuito y modalidad, la paridad de trayectorias JS/Python, la reparación y las cinco prácticas interactivas de carreras.
+
+
+## Prototipo 02 · Kiro vs Oni
 
 Programa a ambos pilotos para disputar un duelo en una plataforma de cartón. Tienes 30 segundos. El duelo es autónomo y puedes recorrer cada instante de la repetición.
 
@@ -13,14 +70,14 @@ Abre **Guías** en la barra de reproducción. El duelo se pausa y conserva la po
 | Guía | Prácticas |
 |---|---|
 | [Sumo robótico](guias/sumo.html) | Ángulo, alineación, intensidad de giro, regreso al centro, finta y ritmo. Los ejemplos usan el JavaScript del juego. |
-| [Carreras programadas](guias/carreras.html) | Frenada, rebufo, adelantamiento, neumáticos y daño frontal. La forma del capó ilustra una regla de velocidad según el daño. |
+| [Carreras programadas](guias/carreras.html) | Salida con turbo, contacto lateral, salto, lazo y reparación. Los cinco programas se ejecutan en kiro.js. |
 | [Drones al ataque](guias/drones.html) | Puntuación en el nexo, intercepción, reparto de roles, reserva de batería y llegada coordinada. |
 
-Cada práctica representa una decisión con lecturas que puedes modificar. Carreras y drones son propuestas de diseño con pseudocódigo. El simulador 3D sigue centrado en sumo.
+Cada práctica representa una decisión con lecturas que puedes modificar. La práctica de drones sigue siendo una propuesta con pseudocódigo.
 
 ![Cómo cambia el ángulo cuando gira Kiro](docs/angulo.png)
 
-## Primera partida
+## Primera partida de sumo
 
 1. Con Node.js 24 y npm, ejecuta `npm ci` y después `npm run dev`. Abre la dirección local que indica Vite en un navegador con WebGL 2.
 2. Pulsa **Ejecutar**. La vista **Cine** sigue el punto medio entre los robots. **Mesa** muestra todo el disco. **Simulación** enseña orientación, centros de masa y velocidades. Las tres reproducen los mismos pasos de Rapier.

@@ -34,7 +34,13 @@ La arena ocupa la izquierda. Encima de su línea de tiempo están los mandos de 
 
 La ventana de código usa la botonera de trunk. Sus placas metálicas insertan estructuras del lenguaje, y las del sumo insertan órdenes de motor, sensores, la maniobra de borde y una función de ejemplo. Una esquina marcada indica que hay variantes: mantén pulsado o haz clic derecho para verlas. Debajo está la barra de edición: deshacer, portapapeles, selección, plegado y mover líneas.
 
-La telemetría y el panel de pestañas (Inspector, Consola y Sucesos) se pueden anclar a la ventana de código o dejar flotando sobre la arena, donde se arrastran por su cabecera. El panel flotante también cambia de tamaño. Con **+** se añaden pestañas cerradas. El Inspector muestra las lecturas del instante y las inserta en el cursor al pulsarlas. El botón de maximizar deja solo el código.
+Telemetría, Inspector, Consola, Sucesos y Referencia son pestañas de ventanas que puedes recolocar; por defecto, la Telemetría es la primera pestaña del panel anclado bajo el código.
+
+- Arrastra una ventana por su cabecera. Sobre el código se ancla (un hueco muestra dónde); sobre otra cabecera se une a ella; sobre la arena flota, se pega a los bordes, esquiva las perillas y el selector de vista y nunca tapa los mandos de la repetición.
+- Arrastra una pestaña por su nombre para reordenarla, llevarla a otra ventana o separarla en una ventana nueva. Escape cancela el arrastre.
+- **+** lista todas las pestañas: abre las cerradas, trae las que están en otra ventana o añade todas a la vez. Cualquier pestaña se puede cerrar; **Ventanas**, en la cabecera, las vuelve a abrir y restablece la disposición.
+- Las flotantes toman el alto de su contenido hasta que les cambias el tamaño por la esquina. La disposición se recuerda entre visitas.
+- Maximizar el código ancla temporalmente las flotantes y las devuelve a su sitio al volver.
 
 ## Cómo leer la repetición
 

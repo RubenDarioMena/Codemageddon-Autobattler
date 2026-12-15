@@ -35,6 +35,18 @@
           <i data-lucide="book-open"></i>Guías
         </button>
       </div>
+      <div class="menuwrap">
+        <button
+          id="windows"
+          class="k"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          title="Mostrar u ocultar pestañas y restablecer la disposición"
+        >
+          <i data-lucide="panels-top-left"></i>Ventanas
+        </button>
+        <div id="winMenu" role="menu" aria-label="Ventanas" hidden></div>
+      </div>
       <button
         id="help"
         class="k ki"
@@ -221,104 +233,70 @@
           <button id="restore" class="link">Restaurar programa inicial</button>
         </footer>
       </aside>
-      <section id="data" class="win floating" aria-label="Telemetría">
-        <span class="tor" style="left: 6px; top: 6px"></span
-        ><span class="tor" style="right: 6px; top: 6px"></span>
-        <header class="winhead" title="Arrastra para mover">
-          <span class="grip" aria-hidden="true">⠿</span>
-          <h2>Telemetría · <span id="subject">Kiro</span></h2>
-          <span id="hz">20 Hz</span>
-          <button
-            class="e dockbtn"
-            data-win="data"
-            title="Anclar a la ventana de código"
-            aria-label="Anclar a la ventana de código"
-          ></button>
-        </header>
-        <div id="readings">
-          <button
-            id="bearing"
-            title="Aprender a leer angulo"
-            aria-label="Aprender a leer angulo"
-          >
-            <svg viewBox="-45 -45 90 90" aria-hidden="true">
-              <circle r="34" stroke="#2f6a66" stroke-width="2" fill="#031014" />
-              <path
-                d="M-34 0H34 M0 -34V34"
-                stroke="#173a3d"
-                stroke-dasharray="3 3"
-              />
-              <path d="M0 -10V-34" stroke="currentColor" stroke-width="2" />
-              <path id="arc" stroke="#ffcf7a" stroke-width="3" fill="none" />
-              <g id="ray">
-                <path
-                  d="M0 -9V-32"
-                  stroke="#ffcf7a"
-                  stroke-width="1.6"
-                  stroke-dasharray="3 2"
+      <div id="stash" hidden>
+        <div id="telemetry">
+          <div id="readings">
+            <button
+              id="bearing"
+              title="Aprender a leer angulo"
+              aria-label="Aprender a leer angulo"
+            >
+              <svg viewBox="-45 -45 90 90" aria-hidden="true">
+                <circle
+                  r="34"
+                  stroke="#2f6a66"
+                  stroke-width="2"
+                  fill="#031014"
                 />
-                <circle cy="-34" r="5" fill="#ffcf7a" />
-              </g>
-              <path d="M0 -10L8 8L0 5L-8 8Z" fill="currentColor" />
-            </svg>
-          </button>
-          <div id="values">
-            <div><span>angulo</span><strong id="bearingRad"></strong></div>
-            <div><span>rival</span><strong id="side"></strong></div>
-            <div><span>distancia</span><strong id="distance"></strong></div>
-            <div><span>borde</span><strong id="edge"></strong></div>
-            <div><span>velocidad</span><strong id="velocity"></strong></div>
-            <div><span>centro</span><strong id="center"></strong></div>
+                <path
+                  d="M-34 0H34 M0 -34V34"
+                  stroke="#173a3d"
+                  stroke-dasharray="3 3"
+                />
+                <path d="M0 -10V-34" stroke="currentColor" stroke-width="2" />
+                <path id="arc" stroke="#ffcf7a" stroke-width="3" fill="none" />
+                <g id="ray">
+                  <path
+                    d="M0 -9V-32"
+                    stroke="#ffcf7a"
+                    stroke-width="1.6"
+                    stroke-dasharray="3 2"
+                  />
+                  <circle cy="-34" r="5" fill="#ffcf7a" />
+                </g>
+                <path d="M0 -10L8 8L0 5L-8 8Z" fill="currentColor" />
+              </svg>
+            </button>
+            <div id="values">
+              <div><span>angulo</span><strong id="bearingRad"></strong></div>
+              <div><span>rival</span><strong id="side"></strong></div>
+              <div><span>distancia</span><strong id="distance"></strong></div>
+              <div><span>borde</span><strong id="edge"></strong></div>
+              <div><span>velocidad</span><strong id="velocity"></strong></div>
+              <div><span>centro</span><strong id="center"></strong></div>
+            </div>
+          </div>
+          <div class="row" id="instruction">
+            <button
+              id="backLine"
+              class="e"
+              title="Cambio de línea anterior"
+              aria-label="Cambio de línea anterior"
+            >
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <button id="locate" title="Mostrar la orden en el editor"></button>
+            <button
+              id="nextLine"
+              class="e"
+              title="Cambio de línea siguiente"
+              aria-label="Cambio de línea siguiente"
+            >
+              <i data-lucide="chevron-right"></i>
+            </button>
           </div>
         </div>
-        <div class="row" id="instruction">
-          <button
-            id="backLine"
-            class="e"
-            title="Cambio de línea anterior"
-            aria-label="Cambio de línea anterior"
-          >
-            <i data-lucide="chevron-left"></i>
-          </button>
-          <button id="locate" title="Mostrar la orden en el editor"></button>
-          <button
-            id="nextLine"
-            class="e"
-            title="Cambio de línea siguiente"
-            aria-label="Cambio de línea siguiente"
-          >
-            <i data-lucide="chevron-right"></i>
-          </button>
-        </div>
-      </section>
-      <section id="panel" class="win docked" aria-label="Panel de pestañas">
-        <div
-          class="winhead tabsrow"
-          role="tablist"
-          aria-label="Pestañas del panel"
-        >
-          <span
-            class="grip"
-            aria-hidden="true"
-            title="Arrastra para mover la ventana flotante"
-            >⠿</span
-          >
-          <div id="ptabs"></div>
-          <button
-            id="addTab"
-            class="e"
-            title="Añadir pestaña"
-            aria-label="Añadir pestaña"
-            aria-haspopup="menu"
-          >
-            <i data-lucide="plus"></i>
-          </button>
-          <div class="spacer"></div>
-          <button class="e dockbtn" data-win="panel"></button>
-        </div>
-        <div id="addMenu" role="menu" aria-label="Añadir pestaña" hidden></div>
-        <div id="pbody"></div>
-      </section>
+      </div>
     </main>
     <dialog id="library">
       <form id="saveFn">

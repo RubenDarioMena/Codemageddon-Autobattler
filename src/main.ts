@@ -33,10 +33,9 @@ import {
   CodeXml,
   ChevronLeft,
   ChevronRight,
-  PictureInPicture2,
-  ArrowDownToLine,
   X,
   Settings2,
+  PanelsTopLeft,
 } from "lucide";
 import {
   CMGEditor,
@@ -50,6 +49,7 @@ import * as lezer from "@lezer/python";
 import { pilots, exhibition, HZ, type Lang } from "./config";
 import { library } from "./library";
 import { atajos, iconos } from "./palette";
+import { createDock } from "./dock";
 import type { Run, Frame } from "./duel";
 import { createScene } from "./art";
 
@@ -80,6 +80,7 @@ createIcons({
     ChevronRight,
     X,
     Settings2,
+    PanelsTopLeft,
   },
 });
 const canvas = $("world") as HTMLCanvasElement;
@@ -191,7 +192,7 @@ function tab(selected: number) {
     dirty = true;
     buildEvents();
   }
-  $("subject").textContent = $("owner").textContent = pilots[active].name;
+  $("owner").textContent = pilots[active].name;
   workshop();
 }
 for (const [i, id] of [...names, "workshop"].entries())
@@ -264,7 +265,10 @@ $("source").addEventListener("cmg:lenguaje", () => refreshSlots());
 $("settings").onclick = () =>
   press("settings", $("source").classList.toggle("options"));
 $("maximize").onclick = () => {
-  const on = $("main").classList.toggle("max");
+  const on = !$("main").classList.contains("max");
+  if (on) dock.hold(true); // antes de ocultar la arena: guarda dónde flotaban
+  $("main").classList.toggle("max", on);
+  if (!on) dock.hold(false);
   press("maximize", on);
   $("maximize").replaceChildren(createElement(on ? Minimize2 : Maximize2));
   $("maximize").title = on ? "Volver a la arena" : "Maximizar el código";
@@ -340,7 +344,6 @@ function buildEvents() {
       }),
   );
   recent = "";
-  panelKey = "";
 }
 let recent = "";
 function eventButton(e: Event) {
@@ -370,86 +373,13 @@ function log(kind: Log["kind"], text: string) {
   const time = new Date().toLocaleTimeString("es", { hour12: false });
   logs.push({ kind, text: time + " · " + text });
   if (logs.length > 60) logs.shift();
-  panelKey = "";
   dirty = true;
 }
 
-// ---------- Panel de pestañas ----------
-const PANELS = {
-  ins: { label: "Inspector", hint: "funciones y propiedades" },
-  con: { label: "Consola", hint: "simulación y errores" },
-  suc: { label: "Sucesos", hint: "contactos y órdenes" },
-} as const;
-type PanelId = keyof typeof PANELS;
-let open: PanelId[] = ["ins", "con"],
-  current: PanelId = "ins",
-  panelKey = "";
-let reading: Record<string, number> = {};
-function drawTabs() {
-  $("ptabs").replaceChildren(
-    ...open.map((id) => {
-      const wrap = document.createElement("span");
-      const t = document.createElement("button");
-      t.className = "tab";
-      t.setAttribute("role", "tab");
-      t.setAttribute("aria-selected", String(id === current));
-      t.textContent = PANELS[id].label;
-      t.onclick = () => {
-        current = id;
-        drawTabs();
-      };
-      const x = document.createElement("button");
-      x.className = "x";
-      x.textContent = "×";
-      x.setAttribute("aria-label", "Cerrar " + PANELS[id].label);
-      x.title =
-        open.length > 1 ? "Cerrar pestaña" : "Necesitas al menos una pestaña";
-      x.disabled = open.length < 2;
-      x.onclick = () => {
-        open = open.filter((o) => o !== id);
-        if (current === id) current = open[0];
-        drawTabs();
-      };
-      wrap.append(t, x);
-      return wrap;
-    }),
-  );
-  const rest = (Object.keys(PANELS) as PanelId[]).filter(
-    (id) => !open.includes(id),
-  );
-  $("addMenu").replaceChildren(
-    ...(rest.length
-      ? rest.map((id) => {
-          const b = document.createElement("button");
-          b.setAttribute("role", "menuitem");
-          b.innerHTML = "<span></span><small></small>";
-          b.children[0].textContent = PANELS[id].label;
-          b.children[1].textContent = PANELS[id].hint;
-          b.onclick = () => {
-            open.push(id);
-            current = id;
-            $("addMenu").hidden = true;
-            drawTabs();
-          };
-          return b;
-        })
-      : [
-          Object.assign(document.createElement("p"), {
-            textContent: "Ya están todas abiertas",
-          }),
-        ]),
-  );
-  panelKey = "";
-  dirty = true;
-}
-$("addTab").onclick = (e) => {
-  e.stopPropagation();
-  $("addMenu").hidden = !$("addMenu").hidden;
-};
-document.addEventListener("pointerdown", (e) => {
-  if (!(e.target as Element).closest("#addMenu, #addTab"))
-    $("addMenu").hidden = true;
-});
+// ---------- Pestañas y ventanas ----------
+let reading: Record<string, number> = {},
+  telInfo = "",
+  docked = false;
 function item(text: string, cls: string, note = "", onclick?: () => void) {
   const el = document.createElement(onclick ? "button" : "div");
   el.className = "it";
@@ -460,148 +390,180 @@ function item(text: string, cls: string, note = "", onclick?: () => void) {
   if (onclick) el.onclick = onclick;
   return el;
 }
-function drawPanel() {
-  const props = [
-    "angulo",
-    "borde",
-    "distancia",
-    "centro",
-    "velocidad",
-    "tiempo",
-  ];
-  const key =
-    current +
-    "|" +
-    (current === "ins" ? props.map((k) => reading[k]?.toFixed(2)).join() : "") +
-    (current === "suc" ? events.length + recent : "") +
-    (current === "con" ? logs.length + (logs.at(-1)?.text ?? "") : "");
-  if (key === panelKey) return;
-  panelKey = key;
-  const body = $("pbody");
-  body.classList.toggle("list", current !== "ins");
-  if (current === "ins") {
-    const units: Record<string, string> = {
-      angulo: "rad",
-      centro: "rad",
-      borde: "m",
-      distancia: "m",
-      velocidad: "m/s",
-      tiempo: "s",
-    };
-    body.replaceChildren(
-      item("mover(avance, giro)", "fn", "[−1, 1]", () =>
-        editor.insertar(
-          languages[active] === "python" ? "mover(1, 0)" : "mover(1, 0);",
-        ),
-      ),
-      ...props.map((k) =>
-        item(k, "pr", (reading[k] ?? 0).toFixed(2) + " " + units[k], () =>
-          editor.insertar(k),
-        ),
-      ),
-    );
-  } else if (current === "con") {
-    body.replaceChildren(
-      ...(logs.length
-        ? logs.map((l) => item(l.text, l.kind))
-        : [
-            Object.assign(document.createElement("p"), {
-              className: "empty",
-              textContent: "Aquí aparecen la simulación y los errores.",
-            }),
-          ]),
-    );
-    body.scrollTop = body.scrollHeight;
-  } else {
-    body.replaceChildren(
-      ...(events.length
-        ? events.map((e) => {
-            const b = eventButton(e);
-            b.className = "it";
-            b.innerHTML = "<span></span><small></small>";
-            b.children[0].textContent = short(e.t) + " · " + e.text;
-            b.children[0].className =
-              e.kind === "hit" ? "info" : e.kind === "end" ? "warn" : "pr";
-            return b;
-          })
-        : [
-            Object.assign(document.createElement("p"), {
-              className: "empty",
-              textContent: "Ejecuta para ver los sucesos del duelo.",
-            }),
-          ]),
-    );
-  }
-}
-
-// ---------- Ventanas flotantes y ancladas ----------
-function setDock(win: HTMLElement, floating: boolean) {
-  win.classList.toggle("floating", floating);
-  win.classList.toggle("docked", !floating);
-  win.removeAttribute("style");
-  if (floating) $("arena").append(win);
-  else if (win.id === "data") $("dock").prepend(win);
-  else $("dock").append(win);
-  const btn = win.querySelector<HTMLButtonElement>(".dockbtn")!;
-  const label = floating
-    ? "Anclar a la ventana de código"
-    : "Hacer flotante sobre la arena";
-  btn.title = label;
-  btn.setAttribute("aria-label", label);
-  btn.replaceChildren(
-    createElement(floating ? ArrowDownToLine : PictureInPicture2),
-  );
-  dirty = true;
-}
-for (const win of document.querySelectorAll<HTMLElement>(".win")) {
-  win.querySelector<HTMLButtonElement>(".dockbtn")!.onclick = () =>
-    setDock(win, !win.classList.contains("floating"));
-  const head = win.querySelector<HTMLElement>(".winhead")!;
-  head.addEventListener("pointerdown", (e) => {
-    if (
-      !win.classList.contains("floating") ||
-      (e.target as Element).closest("button")
-    )
-      return;
-    const box = $("arena").getBoundingClientRect(),
-      r = win.getBoundingClientRect(),
-      dx = e.clientX - r.left,
-      dy = e.clientY - r.top;
-    head.setPointerCapture(e.pointerId);
-    win.classList.add("dragging");
-    const move = (m: PointerEvent) => {
-      const x = Math.max(
-        0,
-        Math.min(box.width - r.width, m.clientX - box.left - dx),
-      );
-      const y = Math.max(
-        0,
-        Math.min(box.height - 40, m.clientY - box.top - dy),
-      );
-      Object.assign(win.style, {
-        left: x + "px",
-        top: y + "px",
-        right: "auto",
-        bottom: "auto",
-      });
-    };
-    const up = () => {
-      win.classList.remove("dragging");
-      head.removeEventListener("pointermove", move);
-      head.removeEventListener("pointerup", up);
-    };
-    head.addEventListener("pointermove", move);
-    head.addEventListener("pointerup", up);
+const empty = (text: string) =>
+  Object.assign(document.createElement("p"), {
+    className: "empty",
+    textContent: text,
   });
-}
-setDock($("data"), true);
-setDock($("panel"), false);
-drawTabs();
-$("showData").onclick = () => {
-  const show = $("data").hasAttribute("hidden");
-  $("data").hidden = !show;
-  press("showData", show);
+const props = ["angulo", "borde", "distancia", "centro", "velocidad", "tiempo"];
+const units: Record<string, string> = {
+  angulo: "rad",
+  centro: "rad",
+  borde: "m",
+  distancia: "m",
+  velocidad: "m/s",
+  tiempo: "s",
 };
+const call = (text: string) =>
+  editor.insertar(
+    languages[active] === "python"
+      ? text
+      : text + (text.endsWith(")") ? ";" : ""),
+  );
+const REFERENCE: [string, string, string][] = [
+  [
+    "mover(avance, giro)",
+    "fn",
+    "Dos números de −1 a 1. Manda la última orden del ciclo.",
+  ],
+  ["angulo", "pr", "Rival desde tu frente, en rad. Izquierda positiva."],
+  ["centro", "pr", "Ángulo hacia el centro de la arena, en rad."],
+  ["borde", "pr", "Metros desde tu centro hasta el borde."],
+  ["distancia", "pr", "Metros hasta el centro del rival."],
+  ["velocidad", "pr", "Rapidez horizontal en m/s."],
+  ["tiempo", "pr", "Segundos desde el inicio del duelo."],
+];
+const dock = createDock({
+  arena: $("arena"),
+  aside: document.querySelector("aside")!,
+  dock: $("dock"),
+  stash: $("stash"),
+  reserve: 92,
+  avoid: () => [...document.querySelectorAll(".views, .knobs")],
+  storage: "sumo.k9.layout.v1",
+  initial: [{ tabs: ["tel", "ins", "con"], current: "tel", floating: false }],
+  tabs: {
+    tel: {
+      label: "Telemetría",
+      hint: "lecturas del piloto",
+      node: $("telemetry"),
+      info: () => telInfo,
+    },
+    ins: {
+      label: "Inspector",
+      hint: "valores del instante",
+      cls: "grid",
+      key: () => props.map((k) => reading[k]?.toFixed(2)).join(),
+      draw: (body) =>
+        body.replaceChildren(
+          item("mover(avance, giro)", "fn", "[−1, 1]", () =>
+            call("mover(1, 0)"),
+          ),
+          ...props.map((k) =>
+            item(k, "pr", (reading[k] ?? 0).toFixed(2) + " " + units[k], () =>
+              editor.insertar(k),
+            ),
+          ),
+        ),
+    },
+    con: {
+      label: "Consola",
+      hint: "simulación y errores",
+      cls: "list",
+      key: () => logs.length + (logs.at(-1)?.text ?? ""),
+      draw: (body) => {
+        body.replaceChildren(
+          ...(logs.length
+            ? logs.map((l) => item(l.text, l.kind))
+            : [empty("Aquí aparecen la simulación y los errores.")]),
+        );
+        body.scrollTop = body.scrollHeight;
+      },
+    },
+    suc: {
+      label: "Sucesos",
+      hint: "contactos y órdenes",
+      cls: "list",
+      key: () => events.length + recent,
+      draw: (body) =>
+        body.replaceChildren(
+          ...(events.length
+            ? events.map((e) =>
+                item(
+                  short(e.t) + " · " + e.text,
+                  e.kind === "hit" ? "info" : e.kind === "end" ? "warn" : "pr",
+                  "",
+                  () => jump(e.t),
+                ),
+              )
+            : [empty("Ejecuta para ver los sucesos del duelo.")]),
+        ),
+    },
+    ref: {
+      label: "Referencia",
+      hint: "qué lee y qué hace cada palabra",
+      cls: "list ref",
+      draw: (body) =>
+        body.replaceChildren(
+          ...REFERENCE.map(([name, cls, text]) => {
+            const b = item(name, cls, "", () =>
+              cls === "fn" ? call("mover(1, 0)") : editor.insertar(name),
+            );
+            b.title = "Insertar en el cursor";
+            b.append(
+              Object.assign(document.createElement("em"), {
+                textContent: text,
+              }),
+            );
+            return b;
+          }),
+        ),
+    },
+  },
+  onChange: () => {
+    dirty = true;
+    if (!docked) return;
+    press("showData", dock.visible("tel"));
+    drawWinMenu();
+  },
+});
+docked = true;
+press("showData", dock.visible("tel"));
+$("showData").onclick = () => press("showData", dock.toggle("tel"));
+function drawWinMenu() {
+  const menu = $("winMenu");
+  if (menu.hidden) return;
+  const rows = (["tel", "ins", "con", "suc", "ref"] as const).map((id) => {
+    const b = document.createElement("button");
+    b.setAttribute("role", "menuitemcheckbox");
+    const on = dock.visible(id);
+    b.setAttribute("aria-checked", String(on));
+    b.innerHTML = "<span></span><small></small>";
+    b.children[0].textContent = (on ? "✓ " : "　") + menuNames[id];
+    b.children[1].textContent = on ? "a la vista" : "";
+    b.onclick = () => dock.toggle(id);
+    return b;
+  });
+  const reset = document.createElement("button");
+  reset.className = "all";
+  reset.textContent = "Restablecer disposición";
+  reset.onclick = () => {
+    dock.reset();
+    menu.hidden = true;
+    $("windows").setAttribute("aria-expanded", "false");
+  };
+  menu.replaceChildren(...rows, document.createElement("hr"), reset);
+}
+const menuNames = {
+  tel: "Telemetría",
+  ins: "Inspector",
+  con: "Consola",
+  suc: "Sucesos",
+  ref: "Referencia",
+};
+$("windows").onclick = (e) => {
+  e.stopPropagation();
+  const menu = $("winMenu");
+  menu.hidden = !menu.hidden;
+  $("windows").setAttribute("aria-expanded", String(!menu.hidden));
+  drawWinMenu();
+};
+document.addEventListener("pointerdown", (e) => {
+  if (!(e.target as Element).closest(".menuwrap")) {
+    $("winMenu").hidden = true;
+    $("windows").setAttribute("aria-expanded", "false");
+  }
+});
 
 // ---------- Velocidad ----------
 let speed = 1;
@@ -646,7 +608,6 @@ function render() {
     : line
       ? "L" + line + "   mover(" + fmt(b.drive) + ", " + fmt(b.turn) + ")"
       : "Sin orden · motor en reposo";
-  $("hz").textContent = run ? readingTime(step) + " · 20 Hz" : "Inicio · 20 Hz";
   $("bearingRad").textContent = fmt(b.angulo) + " rad";
   $("side").textContent = describeAngle(b.angulo);
   $("center").textContent = fmt(b.centro) + " rad";
@@ -660,7 +621,8 @@ function render() {
     tiempo: step / HZ,
   };
   showRecent(n);
-  drawPanel();
+  telInfo = pilots[active].name + " · " + (run ? readingTime(step) : "inicio");
+  dock.refresh();
   $("ray").setAttribute(
     "transform",
     "rotate(" + (-180 * b.angulo) / Math.PI + ")",

@@ -1,5 +1,7 @@
 # Codemageddon: Autobattler
 
+[Bitácora de progreso, experimentos y prioridades](docs/progreso.md)
+
 ## Prototipo 03 · Carreras
 
 Abre **Carreras ↗** desde sumo o usa la ruta `/#carreras` en el servidor local. La compilación portátil genera también `dist/Codemageddon-Carreras.html`, que empieza directamente en la parrilla. Ambos HTML contienen el juego completo y las guías.

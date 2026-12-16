@@ -14,6 +14,7 @@ import "./style.css";
 import {
   createIcons,
   createElement,
+  FlagTriangleRight,
   CircleHelp,
   VolumeX,
   Volume2,
@@ -53,6 +54,23 @@ import { createDock } from "./dock";
 import type { Run, Frame } from "./duel";
 import { createScene } from "./art";
 
+import { startWorker } from "./client";
+import { startRace } from "./race/app";
+
+const isRace = () => location.hash === "#carreras" || (!location.hash && document.body.dataset.start === "race");
+const racing = isRace();
+window.addEventListener("hashchange", () => {
+  if (racing !== isRace()) location.reload();
+});
+if (racing) {
+  const main = document.querySelector("main")!;
+  document.body.replaceChildren(main, document.getElementById("lessons")!);
+  document.body.classList.add("racePage");
+  startRace();
+} else startSumo();
+
+function startSumo() {
+  document.title = "Codemageddon · Sumo";
 const $ = (id: string) =>
   id === "main"
     ? document.querySelector("main")!
@@ -62,6 +80,7 @@ const press = (id: string, on: boolean) =>
   $(id).setAttribute("aria-pressed", String(on));
 createIcons({
   icons: {
+    FlagTriangleRight,
     CircleHelp,
     VolumeX,
     Maximize,
@@ -723,9 +742,7 @@ function simulate(auto: boolean, initial = false, singleStep = false) {
     code: docs[key(i, languages[i])].texto,
     lang: languages[i],
   }));
-  worker = new Worker(new URL("./worker.ts", import.meta.url), {
-    type: "module",
-  });
+  worker = startWorker();
   worker.onmessage = ({ data }) => {
     stopWorker();
     if (data.error) return fail(data.error);
@@ -885,3 +902,5 @@ for (const el of document.querySelectorAll<HTMLButtonElement>(
   "#lessons [data-mode]",
 ))
   el.onclick = () => learn(el.dataset.mode!);
+
+}

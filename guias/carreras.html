@@ -321,7 +321,7 @@
         </section>
         <section id="panel">
           <div class="row">
-            <h2>Código propuesto</h2>
+            <h2>Programa · JavaScript</h2>
             <button id="copy">Copiar código</button>
           </div>
           <pre id="snippet"></pre>
@@ -335,8 +335,8 @@
       <p id="task"></p>
       <footer>
         <span id="note"
-          >Propuesta de modo. Las funciones y los sensores son ilustrativos y
-          aún no existen en el juego.</span
+          >Copia el programa completo en kiro.js. Los deslizadores ilustran una
+          decisión y no modifican el código.</span
         >
         <div>
           <button id="reset">Reiniciar</button>
@@ -507,186 +507,290 @@
       }
       const lessons = [
         {
-          tab: "Frenada",
-          title: "Frena antes de entrar en la curva",
+          tab: "Salida",
+          title: "¿Quemar el turbo o esperar al pelotón?",
           intro:
-            "Gana la vuelta con un coche autónomo. La primera curva admite 12 m/s. Mantén la velocidad hasta el último punto seguro y evita salirte de la pista.",
+            "Asfalto · Práctica. Vas en la última fila. Si sales a fondo puedes abrirte hueco o acabar empujando a los de delante. Decide cuánto tiempo guardar el turbo.",
           params: [
-            ["Velocidad del coche", 12, 28, 1, 20, " m/s"],
-            ["Metros hasta la curva", 0, 70, 1, 28, " m"],
+            ["Tiempo de carrera", 0, 8, 0.1, 1.7, " s"],
+            ["Espera inicial", 0, 6, 0.1, 2, " s"],
           ],
-          code: "const margen = (velocidad ** 2 - 144) / 12;\nif (velocidad > 12 && curva <= margen) {\n  frenar();\n} else {\n  mantener();\n}",
-          explain:
-            "** 2 eleva al cuadrado. Suponemos una frenada constante de 6 m/s². Para bajar a 12 m/s, restamos 12² y dividimos por dos veces la frenada. El resultado está en metros.",
-          task: "Con 20 m/s compara 22 m y 21 m. La orden cambia al cruzar el umbral. Añade dos metros de margen en tu regla para compensar el retraso entre lecturas.",
-          draw(v, d) {
-            const m = (v * v - 144) / 12,
-              brake = v > 12 && d <= m;
-            output(
-              road() +
-                rect(356, 51, 64, 113, "#97442c") +
-                line(356, 43, 356, 170, gold, 4) +
-                text(331, 30, "Curva · 12 m/s", gold) +
-                line(356 - 4.3 * m, 53, 356 - 4.3 * m, 163, mint, 3, "5 4") +
-                car(356 - 4.3 * d, 100) +
-                text(
-                  210,
-                  195,
-                  "Umbral de frenada · " + num(m) + " m",
-                  mint,
-                  16,
-                ),
-              brake ? "frenar()" : "mantener()",
-              v === 12
-                ? "Ya vas a la velocidad de la curva."
-                : d < m
-                  ? "La orden llega tarde. Ya queda menos espacio del necesario."
-                  : brake
-                    ? "Es el punto justo para frenar."
-                    : "Quedan " + num(d - m) + " m antes de empezar a frenar.",
-            );
-          },
-        },
-        {
-          tab: "Rebufo",
-          title: "Ahorra batería detrás del líder",
-          intro:
-            "El coche que va delante deja una zona de rebufo. Conserva batería dentro de esa franja para usarla en la última recta. Acercarte demasiado también tiene un coste.",
-          params: [["Hueco entre parachoques", 0, 16, 0.5, 6, " m"]],
-          code: "if (hueco < 3) {\n  frenar();\n} else if (hueco <= 8) {\n  mantener();\n} else {\n  acelerar();\n}",
-          explain:
-            "Se comprueba primero el peligro. En esta propuesta, seguir al líder entre 3 y 8 metros reduce el gasto de batería. Fuera de esa franja toca corregir.",
-          task: "Busca el hueco más pequeño que aún permita ahorrar. ¿Qué orden se activa al reducirlo medio metro más?",
-          draw(d) {
-            output(
-              road() +
-                rect(340 - 60 - 8 * 14 - 30, 60, 5 * 14, 93, "#156052") +
-                car(340, 106, blue) +
-                car(280 - 14 * d, 106) +
-                text(210, 28, "Objetivo · conservar energía", mint) +
-                text(210, 194, d + " m de separación", gold, 16),
-              d < 3 ? "frenar()" : d <= 8 ? "mantener()" : "acelerar()",
-              d < 3
-                ? "Demasiado cerca. Abre espacio antes de tocar al líder."
-                : d <= 8
-                  ? "En la franja verde. Ahorras energía."
-                  : "Muy lejos para aprovechar el rebufo.",
-            );
-          },
-        },
-        {
-          tab: "Adelantar",
-          title: "Encuentra un hueco para pasar",
-          intro:
-            "Tienes un coche lento delante. En el otro carril hay un tercero. Elige cuándo salir de la fila sin cerrar el paso a nadie.",
-          params: [
-            ["Hueco en tu carril", 1, 10, 0.5, 3, " m"],
-            ["Espacio libre en el otro carril", 1, 18, 1, 5, " m"],
+          presets: [
+            ["Salida explosiva", [0, 0]],
+            ["Dos segundos", [1.9, 2]],
+            ["Turno siguiente", [2, 2]],
           ],
-          code: "if (hueco < 5 && libre >= 10) {\n  cambiarCarril();\n} else {\n  seguirFila();\n}",
+          code: "while (tiempo < 2) {\n  mover(1, pista * 1.7);\n}\nwhile (true) {\n  mover(1, pista * 1.7);\n  impulso();\n}",
           explain:
-            "&& exige que las dos condiciones sean verdaderas. El segundo sensor comprueba el espacio libre más cercano en el carril vecino. seguirFila mantiene una separación segura.",
-          task: "Deja el hueco en 3 m. Pasa de 9 a 10 m libres. Ahora cambia el hueco a 6 m. ¿Por qué deja de adelantar?",
-          draw(h, d) {
-            const pass = h < 5 && d >= 10;
+            "Cada vuelta de un while principal dura 0.1 s. Con 2 s de espera, los turnos 0 a 19 usan solo el motor. Desde el turno 20 solicitas turbo. Se activa en el suelo con carga suficiente.",
+          task: "Cambia el 2 por 0 o por 5 en el editor. Compara la posición de Kiro al cruzar la meta. El reloj sigue avanzando aunque veas la repetición a cámara lenta.",
+          draw(t, w) {
+            const on = t >= w,
+              x = 86 + t * 25;
             output(
               road() +
-                car(93, 137) +
-                car(155 + h * 12, 137, blue) +
-                car(155 + d * 12, 80, coral) +
-                line(92, 115, 92, 79, pass ? mint : coral, 3, "6 3") +
+                car(325, 87, coral) +
+                car(354, 138, blue) +
+                (on ? line(x - 62, 119, x, 119, mint, 9) : "") +
+                car(x, 119) +
                 text(
                   210,
                   29,
-                  "Carril vecino · " + d + " m libres",
-                  pass ? mint : coral,
+                  "Turno " +
+                    Math.round(t * 10) +
+                    "   /   " +
+                    t.toFixed(1) +
+                    " s",
+                  gold,
+                  16,
                 ) +
-                text(210, 194, "Tu carril · " + h + " m", gold),
-              pass ? "cambiarCarril()" : "seguirFila()",
-              pass
-                ? "Hay un coche cerca y sitio para adelantar."
-                : h >= 5
-                  ? "No hace falta adelantar todavía."
-                  : "El otro carril aún está ocupado.",
+                text(210, 197, on ? "Segundo while" : "Primer while", mint, 16),
+              on ? "mover + impulso()" : "Solo mover",
+              on
+                ? "Ya venció la espera inicial."
+                : "Quedan " +
+                    Math.round((w - t) * 10) +
+                    " decisiones antes del impulso.",
+            );
+          },
+        },
+        {
+          tab: "Codazo",
+          title: "Saca al rival de la trazada",
+          intro:
+            "Asfalto · Práctica. Prueba un empujón lateral cuando un rival te cierre el paso. Si giras demasiado pronto, le regalas la curva.",
+          params: [
+            ["Distancia al rival", 2, 10, 0.1, 4, " m"],
+            ["Ángulo al rival", -0.9, 0.9, 0.05, 0.35, " rad"],
+          ],
+          code: "while (true) {\n  if (distancia < 5 && Math.abs(angulo) < 0.7) {\n    mover(1, angulo * 2);\n    impulso();\n  } else {\n    mover(1, pista * 1.7);\n  }\n}",
+          explain:
+            "angulo apunta al rival más cercano. pista mira hacia delante por el centro del circuito. Ambos están en radianes. Positivo gira a la izquierda. Math.abs ignora el signo para comprobar si el rival está en la zona frontal.",
+          task: "Compara 0.65 y 0.70 rad. Después aumenta el límite y observa si el golpe te hace perder más tiempo del que le quitas al rival.",
+          draw(d, a) {
+            const x = 74 + d * 27 * Math.cos(a),
+              y = 108 - 49 * Math.sin(a),
+              on = d < 5 && Math.abs(a) < 0.7;
+            output(
+              road() +
+                line(74, 108, x, y, on ? coral : mint, 3, "6 4") +
+                car(74, 108) +
+                car(x, y, coral) +
+                text(210, 26, "Rival a " + num(d) + " m", gold, 15) +
+                text(
+                  210,
+                  196,
+                  on ? "¡Contacto a la vista!" : "Seguir la trazada",
+                  mint,
+                  16,
+                ),
+              on
+                ? "Giro " +
+                    num(Math.max(-1, Math.min(1, 2 * a))) +
+                    " + impulso()"
+                : "Giro según pista",
+              on
+                ? "El impulso puede cambiar la trayectoria de ambos carros."
+                : "El rival queda fuera de tu regla de contacto.",
+            );
+          },
+        },
+        {
+          tab: "Salto",
+          title: "Usa la cresta como trampolín",
+          intro:
+            "Tierra · Práctica. Acelera justo en la rampa. El reto es despegar por encima de la pelea y aterrizar con el morro apuntando a la siguiente curva.",
+          params: [
+            ["Pendiente próxima", -0.5, 1, 0.05, 0.45, ""],
+            ["¿En el aire?", 0, 1, 1, 0, ""],
+          ],
+          code: "let saltos = 0;\nlet volaba = false;\nwhile (true) {\n  if (aire && !volaba) saltos++;\n  volaba = aire;\n  mover(1, pista * 1.7);\n  if (!aire && pendiente > 0.25 && saltos < 3) {\n    impulso();\n  }\n}",
+          explain:
+            "Las variables de antes del while conservan su valor. Cuenta cada despegue una sola vez comparando aire con la lectura anterior. Una pendiente de 0.25 significa que el terreno sube un metro en los próximos cuatro.",
+          task: "La ilustración supone que aún no has saltado. Pon aire en 1 y observa qué orden se apaga. En el juego cambia 3 por 1 y revisa el segundo salto.",
+          draw(k, air) {
+            const y = 130 - k * 80,
+              on = !air && k > 0.25;
+            output(
+              line(10, 130, 90, 130, gold, 6) +
+                line(90, 130, 260, y, gold, 6) +
+                line(260, y, 400, 158, gold, 6) +
+                group(
+                  air ? 266 : 152,
+                  air ? y - 40 : 111 - k * 29,
+                  air ? 8 : -Math.atan((k * 80) / 170) * 57.3,
+                  car(0, 0),
+                ) +
+                text(
+                  210,
+                  196,
+                  "Desnivel en 4 m   " + num(4 * k) + " m",
+                  mint,
+                  15,
+                ),
+              on ? "impulso()" : "Solo mover",
+              air
+                ? "Las ruedas no pueden transmitir el impulso."
+                : on
+                  ? "El turbo se solicita antes de despegar."
+                  : "Guarda carga para una subida más pronunciada.",
+            );
+          },
+        },
+        {
+          tab: "Lazo",
+          title: "Cuelga tu buggy del líder",
+          intro:
+            "Caos · Equipa Lazo. Agárrate a un carro que va por delante. Si entra en una curva durante el tirón, podéis acabar los dos contra el muro.",
+          params: [
+            ["Distancia frontal", 5, 24, 0.5, 14, " m"],
+            ["¿Recargado?", 0, 1, 1, 1, ""],
+          ],
+          code: "while (true) {\n  mover(1, pista * 1.7);\n  if (listo && distancia > 8 && distancia < 20 && Math.abs(angulo) < 0.45) {\n    activar();\n  }\n}",
+          explain:
+            "El lazo une ambos carros durante un máximo de 0.8 s y tira de los dos. La regla pide un hueco amplio para estirar el resorte. En este dibujo hay un único rival centrado. En carrera el módulo elige al más cercano que tenga delante dentro de su alcance.",
+          task: "Reduce el umbral de 8 m. Comprueba si te conviene engancharte en el pelotón o esperar a que alguien se escape.",
+          draw(d, ready) {
+            const x = 57 + 13 * d,
+              go = ready && d > 8 && d < 20;
+            output(
+              road() +
+                line(
+                  57,
+                  106,
+                  x,
+                  106,
+                  go ? mint : "#7e93a4",
+                  go ? 5 : 2,
+                  go ? "" : "5 6",
+                ) +
+                car(57, 106) +
+                car(x, 106, coral) +
+                text(210, 26, "Separación   " + d + " m", gold, 16) +
+                text(
+                  210,
+                  196,
+                  go ? "Dos carros, un resorte" : "Lazo recogido",
+                  mint,
+                  16,
+                ),
+              go ? "activar()" : "Solo mover",
+              !ready
+                ? "El módulo sigue en recarga."
+                : go
+                  ? "Los dos carros intercambian impulso."
+                  : "La distancia no cumple las dos condiciones.",
             );
           },
         },
         {
           tab: "Boxes",
-          title: "¿Alcanzan los neumáticos?",
+          title: "Sobrevive a una segunda vuelta con el chasis doblado",
           intro:
-            "Cada vuelta consume ocho puntos de goma. Una parada te cuesta siete segundos. Ahorra esa parada si puedes llegar a la meta con al menos cinco puntos.",
+            "Caos · Después de los golpes, decide cuánto tiempo vale recuperar potencia. La zona verde de boxes está a la derecha, entre 6 y 32 metros después de la meta.",
           params: [
-            ["Goma restante", 0, 100, 1, 26, " puntos"],
-            ["Vueltas completas pendientes", 1, 8, 1, 3, ""],
+            ["Integridad del chasis", 0, 100, 1, 42, " %"],
+            ["Velocidad en boxes", 0, 26, 0.5, 12, " m/s"],
           ],
-          code: "const reserva = goma - vueltas * 8;\nif (reserva < 5) {\n  entrarEnBoxes();\n} else {\n  seguir();\n}",
+          code: "while (true) {\n  if (vida < 85 && meta > -42 && meta < 32) {\n    const gas = velocidad > 12 ? -0.5 : 0.45;\n    mover(gas, pista - 0.53);\n  } else {\n    mover(1, pista * 1.7);\n    impulso();\n  }\n}",
           explain:
-            "Calcula lo que quedaría al final y toma la decisión ahora. El ejemplo supone desgaste uniforme y una parada que devuelve los neumáticos a 100 puntos.",
-          task: "Con tres vueltas pendientes, encuentra el mínimo de goma que evita la parada. Prueba la misma cantidad para cuatro vueltas.",
-          draw(g, v) {
-            const r = g - v * 8;
-            let svg = text(210, 32, "Goma después de cada vuelta", mint, 15);
-            for (let i = 0; i <= v; i++) {
-              const x = 40 + (i * 340) / v,
-                h = g - i * 8;
-              svg +=
-                rect(
-                  x - 12,
-                  150 - Math.max(2, h) * 0.91,
-                  24,
-                  Math.max(2, h) * 0.91,
-                  h < 5 ? coral : mint,
-                ) +
-                text(x, 171, i === 0 ? "Inicio" : "V" + i) +
-                text(
-                  x,
-                  141 - Math.max(2, h) * 0.91,
-                  h,
-                  h < 5 ? coral : "white",
-                  12,
-                );
-            }
+            "meta cambia de negativo a positivo cuando cruzas la línea. Restar giro lleva el carro a la derecha. Con las ruedas en el suelo, dentro de boxes y por debajo de 14 m/s, el chasis recupera 45 puntos por segundo. Con vida a cero aún queda el 55 % de empuje del motor.",
+          task: "Compara 13.5 y 14 m/s en la franja verde. En pista baja el umbral de vida a 50 y decide si te compensa parar.",
+          draw(h, v) {
+            const go = h < 100 && v < 14;
             output(
-              svg + text(210, 199, "Proyección sin parada · puntos", gold),
-              r < 5 ? "entrarEnBoxes()" : "seguir()",
-              r < 0
-                ? "Agotarías los neumáticos antes de terminar."
-                : "Terminarías con " +
-                    r +
-                    " puntos. " +
-                    (r < 5
-                      ? "No alcanza la reserva."
-                      : "Puedes ahorrar siete segundos."),
+              dent(100 - h, "Motor disponible   " + num(55 + 0.45 * h) + " %"),
+              go
+                ? "Reparando · +45/s"
+                : h === 100
+                  ? "Chasis intacto"
+                  : "Demasiado rápido",
+              h >= 85
+                ? "El programa ya intenta volver al centro."
+                : go
+                  ? "En 0.1 s puedes recuperar hasta 4.5 puntos."
+                  : "El programa pide reversa para reducir velocidad.",
             );
           },
         },
         {
-          tab: "Carrocería",
-          title: "Termina con el coche abollado",
+          tab: "Charcos",
+          title: "¿Cuándo conviene soltar el turbo?",
           intro:
-            "En una carrera de resistencia, un choque arruga el capó. La deformación cambia el comportamiento del coche. Haz que tu programa reaccione a la avería en la siguiente curva.",
+            "Tierra · Caos. Kiro avanza a 20 m/s. Cambia su posición y comprueba qué ve el sensor antes de que las ruedas toquen el agua.",
           params: [
-            ["Daño frontal", 0, 100, 1, 64, "%"],
-            ["Velocidad actual", 6, 24, 1, 17, " m/s"],
+            ["Avance", 0, 24, 0.1, 5, " m"],
+            ["Desplazamiento a la derecha", -5, 5, 0.1, 0, " m"],
           ],
-          code: "const limite = 22 - danoFrontal * 0.15;\nif (velocidad > limite) {\n  frenar();\n} else {\n  mantener();\n}",
+          presets: [
+            ["Antes del cruce", [5, 0]],
+            ["Dos ruedas", [14, 2.6]],
+            ["Cuatro ruedas", [14, 0]],
+            ["Por fuera", [14, -5]],
+          ],
+          code: "while (true) {\n  const agua = aguaDelante || charco;\n  mover(agua ? 0.9 : 1, pista * 1.7);\n  if (!agua && !aire && agarre > 0.7) {\n    impulso();\n  }\n}",
           explain:
-            "La carrocería indica cuánto daño llevas. En este modelo de juego cada punto reduce el límite de curva en 0,15 m/s. El dibujo ilustra la abolladura con una forma variable. Es una simplificación para este reto.",
-          task: "Compara el coche intacto con 70 % de daño a la misma velocidad. Luego busca la velocidad más alta que permita mantener el ritmo con ese daño.",
-          draw(d, v) {
-            const limit = 22 - d * 0.15;
+            "El punto mira 0,52 s por delante, con un mínimo de 5 m. Las ruedas miden el agua por separado. Este ejemplo reserva el turbo si el punto o las ruedas detectan agua. La pista real también tiene bordes irregulares, saltos y tinta.",
+          task: "Prueba dos ruedas y luego cuatro. En la carrera compara el tiempo con 0.9 y con 0.78. El botón Charco de la repetición te lleva al siguiente cruce.",
+          draw(s, d) {
+            const x = 32 + s * 10,
+              y = 107 + d * 10;
+            const depth = (a, b) => 1 - ((a - 14) / 5.5) ** 2 - (b / 3.2) ** 2;
+            const ahead = depth(s + 10.4, d) > 0;
+            let water = 0,
+              wheels = "";
+            for (const a of [-1.21, 1.21])
+              for (const b of [-1.37, 1.37]) {
+                const t = Math.max(
+                  0,
+                  Math.min(1, (depth(s + a, d + b) + 0.04) / 0.52),
+                );
+                const wet = t * t * (3 - 2 * t);
+                water += wet / 4;
+                wheels +=
+                  rect(x + 10 * a - 5, y + 10 * b - 3, 10, 6, "#0b1119", 1) +
+                  dot(x + 10 * a, y + 10 * b, 2.4, wet > 0.05 ? blue : gold);
+              }
+            const grip = 0.81 - 0.53 * water,
+              pool = water > 0.05;
             output(
-              dent(d, "Límite de curva · " + num(limit) + " m/s"),
-              v > limit ? "frenar()" : "mantener()",
-              v > limit
-                ? "Sobran " + num(v - limit) + " m/s para la próxima curva."
-                : "El coche aún puede tomar la curva a este ritmo.",
+              rect(0, 33, 420, 148, "#674f40") +
+                line(0, 107, 420, 107, "#ccbbaa", 1, "12 10") +
+                '<ellipse cx="172" cy="107" rx="55" ry="32" fill="#467797" stroke="#97cbf0" stroke-width="2"/>' +
+                line(x, y, x + 104, y, "#fff", 1.5, "4 4") +
+                dot(x + 104, y, 5, ahead ? blue : gold, "#fff") +
+                rect(x - 17, y - 9, 34, 18, gold) +
+                rect(x - 10, y - 7, 19, 14, "#121621") +
+                text(x, y + 4, "07", "white", 10) +
+                wheels +
+                text(
+                  210,
+                  21,
+                  "Agarre  " + Math.round(grip * 100) + " %",
+                  gold,
+                  16,
+                ) +
+                text(
+                  210,
+                  202,
+                  "aguaDelante  " +
+                    (ahead ? "✓" : "—") +
+                    "    ·    charco  " +
+                    (pool ? "✓" : "—"),
+                  mint,
+                ),
+              ahead || pool
+                ? "90 % de gas · sin turbo"
+                : "100 % de gas · pide turbo",
+              pool
+                ? "Las ruedas azules están en el agua. El agarre vuelve a subir al salir."
+                : ahead
+                  ? "El sensor ya ve el agua. Las ruedas todavía pisan barro."
+                  : "La trayectoria está libre a 10,4 m.",
             );
           },
         },
       ];
-
       let selected = 0;
       const nav = document.querySelector("nav");
       lessons.forEach((lesson, i) => {

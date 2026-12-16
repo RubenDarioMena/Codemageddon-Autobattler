@@ -1,0 +1,881 @@
+@import "@fontsource/barlow-condensed/latin-800-italic.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+body.racePage {
+  --accent: #ffbf2f;
+  --amber: #ffbf2f;
+  --line: #34373d;
+  --muted: #99a0ad;
+  --soft: #cbd1d7;
+  --bar: #16191e;
+  --f-sport: "Barlow Condensed", "Arial Narrow", sans-serif;
+  min-height: 0;
+  display: block;
+  overflow: hidden;
+  background: #111317;
+  color: #f8f8fa;
+}
+.racing,
+.racing #game {
+  height: 100%;
+  display: flex;
+  min-width: 0;
+}
+.racing #game {
+  flex: 1;
+  flex-direction: column;
+}
+.racing aside {
+  width: clamp(374px, 30vw, 510px);
+  background: #181b20;
+  border-left: 1px solid var(--line);
+}
+.racing.wide aside {
+  display: none;
+}
+.racing button:where(:not(#source *)),
+.racing select,
+.racing .back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  gap: 7px;
+  font: 650 13px var(--f-body);
+  padding: 0 13px;
+  height: 36px;
+  background: #282c34;
+  color: #e2e4ea;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: background 0.12s;
+}
+.racing button:where(:not(#source *)):hover:enabled,
+.racing .back:hover,
+.racing select:hover {
+  background: #3c414b;
+  color: #fff;
+}
+.racing button:where(:not(#source *)):disabled,
+.racing select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.raceBar,
+.tracks,
+.raceTools,
+.raceCam,
+.hudTop,
+.hudBottom,
+.chronoBox,
+#traction,
+.racing .rail,
+.racing nav {
+  display: flex;
+  align-items: center;
+}
+.raceBar {
+  height: 60px;
+  flex: none;
+  padding: 0 22px;
+  gap: 14px;
+  background: #13151a;
+  border-bottom: 1px solid #ffffff17;
+}
+.wordmark {
+  font: italic 800 25px/0.98 var(--f-sport);
+  text-transform: uppercase;
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+}
+.wordmark em {
+  color: var(--amber);
+}
+.wordmark i {
+  display: inline-block;
+  width: 6px;
+  height: 0.76em;
+  transform: skewX(-18deg);
+  background: var(--amber);
+  box-shadow:
+    -8px 0 #e68c18,
+    -16px 0 #e55b22;
+  margin: 0 9px 0 19px;
+}
+.tracks {
+  border: 1px solid #363941;
+  border-radius: 6px;
+  padding: 2px;
+  background: #090b0f;
+  gap: 2px;
+}
+.racing .tracks button,
+.racing .back {
+  background: none;
+  color: #b6b8c1;
+  height: 31px;
+}
+.racing .tracks button[aria-pressed="true"] {
+  background: #363b45;
+  color: #fff;
+}
+.racing .tracks button[aria-pressed="true"] .lucide {
+  color: #ffc035;
+}
+.racing #chaos[aria-pressed="true"],
+.racing #play {
+  background: var(--amber);
+  color: #141415;
+}
+.racing #chaos[aria-pressed="true"] .lucide {
+  color: #141415;
+  fill: currentColor;
+}
+.racing #play:hover:enabled {
+  background: #ffd268;
+}
+.raceStage {
+  position: relative;
+  flex: 1;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(#cbd3df, #83756a 42%, #4d3e35);
+}
+#raceCanvas,
+.raceStage:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#raceCanvas {
+  cursor: grab;
+}
+#raceCanvas:active {
+  cursor: grabbing;
+}
+.raceStage:after {
+  content: "";
+  background:
+    linear-gradient(#15162329, transparent 22%, transparent 74%, #100e135c),
+    radial-gradient(ellipse at center, transparent 57%, #0807111f);
+  pointer-events: none;
+}
+.hudTop,
+.hudBottom,
+.raceCam,
+#map,
+#message,
+#podium,
+.chronoBox,
+#traction,
+#delta {
+  position: absolute;
+  z-index: 1;
+}
+.hudTop,
+.hudBottom,
+.chronoBox,
+#traction,
+#message,
+#podium,
+#delta {
+  background: #101217ed;
+  pointer-events: none;
+}
+.hudTop,
+.hudBottom,
+.chronoBox,
+#traction,
+#message,
+#podium,
+.raceCam button {
+  font: italic 800 19px/1 var(--f-sport);
+  text-transform: uppercase;
+}
+.hudTop,
+.hudBottom,
+#traction {
+  left: 22px;
+  gap: 15px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-left: 5px solid var(--amber);
+  padding: 9px 27px 10px 13px;
+}
+.hudTop {
+  top: 22px;
+}
+.hudRank,
+.hudSpeed {
+  color: #ffcc54;
+}
+.hudRank strong,
+.hudSpeed strong {
+  font-size: 44px;
+  color: white;
+  line-height: 1;
+}
+.hudRank {
+  border-right: 1px solid #ffffff42;
+  padding-right: 15px;
+}
+.hudTop small {
+  display: block;
+  font: 700 13px/1 var(--f-sport);
+  letter-spacing: 1.2px;
+  color: var(--amber);
+  margin-bottom: 4px;
+}
+.hudTop b,
+.chronoBox strong {
+  font-weight: inherit;
+}
+.chronoBox {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  justify-content: center;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%);
+  font-size: 36px;
+  gap: 2px;
+  padding: 7px 30px 11px;
+  min-width: 184px;
+  border-bottom: 4px solid var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+.chronoBox svg.lucide {
+  width: 21px;
+  height: 21px;
+  margin: 4px 9px 0 0;
+  color: var(--amber);
+}
+.chronoBox span {
+  font-size: 21px;
+  color: #bbbec7;
+  align-self: end;
+  padding-bottom: 2px;
+}
+#map {
+  right: 16px;
+  top: 12px;
+  width: clamp(130px, 18%, 202px);
+  filter: drop-shadow(0 2px 3px #04102688);
+  pointer-events: none;
+}
+.hudBottom {
+  bottom: 20px;
+}
+.hudSpeed {
+  font-size: 16px;
+  min-width: 72px;
+}
+.gauges {
+  display: grid;
+  grid-template-columns: auto 93px;
+  align-items: center;
+  gap: 6px 9px;
+  font: 700 13px/1 var(--f-sport);
+  letter-spacing: 0.5px;
+}
+.gauges div {
+  background: #41434a;
+  height: 8px;
+  transform: skew(-14deg);
+  mask: repeating-linear-gradient(90deg, #000 0 8%, transparent 8% 10%);
+}
+.gauges i,
+#gripBar {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+}
+.gauges #fuel {
+  background: #f6f7fb;
+}
+#traction {
+  bottom: 87px;
+  --rain: #9bd8ec;
+  border-left-color: var(--rain);
+  gap: 7px;
+  padding: 8px 22px 9px 12px;
+  font-size: 17px;
+}
+#traction.standing {
+  background: #114965f5;
+  --rain: #8ae2ff;
+}
+#traction svg,
+#traction b {
+  color: var(--rain);
+}
+#traction .gripTitle {
+  font: 700 13px var(--f-sport);
+  color: #dadce5;
+  border-left: 1px solid #fff4;
+  margin-left: 4px;
+  padding-left: 10px;
+}
+#traction div {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 11px;
+  height: 2px;
+  background: #525861;
+}
+#gripBar {
+  background: var(--rain);
+}
+.raceCam {
+  bottom: 20px;
+  right: 22px;
+}
+.racing .raceCam button {
+  background: #101217e8;
+  border: 1px solid #ffffff48;
+}
+#message,
+#podium {
+  left: 50%;
+  transform: translateX(-50%) skewX(-7deg);
+  padding: 8px 18px;
+  color: var(--amber);
+  font-size: 24px;
+  letter-spacing: 0.5px;
+}
+#message {
+  bottom: 11%;
+}
+#message:empty {
+  display: none;
+}
+#podium {
+  top: 32%;
+  text-align: center;
+  font-size: 40px;
+  padding: 19px 32px;
+  border-bottom: 4px solid var(--amber);
+}
+#podium small {
+  display: block;
+  margin-top: 6px;
+  font-size: 19px;
+  color: white;
+}
+#delta {
+  top: 90px;
+  left: 22px;
+  font: 12px var(--f-code);
+  padding: 6px 10px;
+}
+.racing #transport {
+  position: static;
+  display: block;
+  flex: none;
+  height: auto;
+  background: #14161b;
+  padding: 10px 22px 15px;
+  border: 0;
+}
+.racing .rail {
+  gap: 15px;
+  margin-bottom: 9px;
+  font: 500 12px var(--f-code);
+  color: #a5aab5;
+}
+#clock {
+  color: white;
+}
+.racing #time {
+  position: static;
+  flex: 1;
+  width: 0;
+}
+.racing #time::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--amber) var(--fill),
+    #3a3d46 var(--fill)
+  );
+}
+.racing #time::-webkit-slider-thumb {
+  background: var(--amber);
+  border: 2px solid #1b1c20;
+}
+.racing #transport .row {
+  gap: 9px;
+}
+.racing #transport button,
+.racing #transport select {
+  height: 37px;
+}
+.racing #play {
+  font: 800 italic 20px var(--f-sport);
+  text-transform: uppercase;
+  min-width: 128px;
+}
+.racing #play svg {
+  fill: currentColor;
+}
+.racing:not(.mud) #waterJump,
+.racing:not(.mud) #traction svg {
+  display: none;
+}
+.racing #waterJump svg {
+  color: #98dbff;
+}
+.racing nav {
+  height: 60px;
+  flex: none;
+  background: #121419;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-around;
+}
+.racing nav button {
+  background: none;
+  color: #adb1be;
+  flex: 1;
+  border-radius: 0;
+  height: 100%;
+  border-bottom: 3px solid transparent;
+}
+.racing nav button[aria-pressed="true"] {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: #22252d;
+}
+.raceTools {
+  padding: 7px 12px;
+  gap: 6px;
+  background: #1d2026;
+  border-bottom: 1px solid var(--line);
+}
+.raceTools button {
+  height: 29px;
+  font-size: 12px;
+}
+.racing small {
+  color: #a9b3c0;
+}
+.racing .hudTop small {
+  color: #ffcf64;
+}
+.racing #source .editor {
+  background: #121418;
+  font-size: 14px;
+}
+.racing .raceSheet {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  line-height: 1.6;
+}
+.raceSheet h2 {
+  font-size: 22px;
+  margin: 5px 0;
+}
+.raceSheet h3 {
+  font-size: 16px;
+  margin: 19px 0 3px;
+}
+.raceSheet p {
+  color: #c3c6cc;
+  margin: 5px 0 14px;
+}
+.raceSheet code,
+#credits {
+  color: var(--amber);
+}
+#parts label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: bold;
+}
+#parts input,
+#module {
+  width: 100%;
+  accent-color: var(--amber);
+}
+#parts small {
+  display: block;
+  margin-bottom: 13px;
+}
+.raceReadout {
+  padding: 13px 17px 16px;
+  border-top: 1px solid var(--line);
+  max-height: 45%;
+  overflow: auto;
+}
+.racing .values {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font: 13px var(--f-code);
+  gap: 9px;
+  margin: 12px 0;
+}
+.racing #values small {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+#command {
+  padding: 10px 8px;
+  border-radius: 4px;
+  background: #272b32;
+  color: var(--amber);
+  font: 12px var(--f-code);
+  overflow-wrap: anywhere;
+}
+.racing #moreSensors {
+  padding: 2px 6px;
+  height: 23px;
+  color: var(--amber);
+  font-size: 12px;
+}
+@media (max-width: 1200px) {
+  .raceBar {
+    gap: 7px;
+    padding: 0 12px;
+  }
+  .racing .tracks button,
+  .racing .back {
+    padding: 0 9px;
+  }
+  .racing:not(.wide) .wordmark {
+    font-size: 19px;
+  }
+  .racing:not(.wide) .tracks svg {
+    display: none;
+  }
+}
+@media (max-width: 1060px) {
+  .racing:not(.wide) .wordmark,
+  .racing:not(.wide) .back {
+    display: none;
+  }
+  .racing:not(.wide) #action span,
+  .racing:not(.wide) #waterJump span {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  body.racePage {
+    overflow: auto;
+    height: auto;
+  }
+  .racing {
+    display: block;
+  }
+  .racing #game {
+    height: 100svh;
+    min-height: 440px;
+  }
+  .racing:not(.wide) #game {
+    height: 68svh;
+    min-height: 455px;
+  }
+  .racing aside {
+    width: 100%;
+    height: 760px;
+  }
+  .racing .tracks svg,
+  .racing .back svg,
+  .racing #waterJump span,
+  .racing #action span {
+    display: none;
+  }
+  .racing .wordmark {
+    font-size: 20px;
+  }
+  .racing #transport {
+    padding: 7px 12px 10px;
+  }
+  .racing #transport .row {
+    gap: 5px;
+  }
+  .racing #transport button,
+  .racing #transport select {
+    padding: 0 10px;
+  }
+  .racing #play {
+    min-width: 100px;
+  }
+  .raceBar {
+    height: 48px;
+  }
+  .racing #wide {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 665px), (max-height: 550px) {
+  .racing .wordmark,
+  .racing .back,
+  .racing .raceCam span,
+  .racing #wideText {
+    display: none;
+  }
+  .raceBar {
+    padding: 0 7px;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .raceBar .spacer {
+    display: none;
+  }
+  .racing .tracks button {
+    font-size: 12px;
+    padding: 0 6px;
+    height: 28px;
+  }
+  .hudTop,
+  .hudBottom {
+    left: 9px;
+    gap: 8px;
+    font-size: 15px;
+    padding: 5px 17px 6px 8px;
+    border-left-width: 3px;
+  }
+  .hudRank {
+    padding-right: 8px;
+  }
+  .hudSpeed {
+    min-width: 50px;
+    font-size: 12px;
+  }
+  .hudTop {
+    top: 9px;
+  }
+  .hudBottom,
+  .raceCam {
+    bottom: 9px;
+  }
+  .raceCam {
+    right: 9px;
+  }
+  .racing .raceCam button {
+    height: 32px;
+    padding: 0 9px;
+  }
+  .hudSpeed strong,
+  .hudRank strong {
+    font-size: 29px;
+  }
+  .gauges {
+    font-size: 10px;
+    grid-template-columns: auto 53px;
+    gap: 5px;
+  }
+  .gauges div {
+    height: 6px;
+  }
+  #traction {
+    bottom: 53px;
+    left: 9px;
+    font-size: 14px;
+    padding: 6px 17px 6px 6px;
+    gap: 4px;
+    border-left-width: 3px;
+  }
+  #traction .gripTitle {
+    font-size: 11px;
+  }
+  .hudTop small {
+    display: none;
+  }
+  .chronoBox {
+    font-size: 23px;
+    padding: 6px 15px 7px;
+    min-width: 82px;
+    border-bottom-width: 2px;
+  }
+  .chronoBox span {
+    font-size: 15px;
+  }
+  .chronoBox svg.lucide {
+    display: none;
+  }
+  #map {
+    width: 90px;
+    top: 5px;
+    right: 4px;
+  }
+  #delta {
+    font-size: 10px;
+    top: 53px;
+    left: 9px;
+  }
+  #message {
+    bottom: 23%;
+    font-size: 16px;
+  }
+  .racing #transport {
+    padding: 6px 8px 8px;
+  }
+  .racing .rail {
+    gap: 8px;
+    font-size: 10px;
+    margin-bottom: 6px;
+  }
+  .racing #transport button,
+  .racing #transport select {
+    padding: 0 8px;
+    height: 33px;
+  }
+  .racing #transport #play {
+    font-size: 16px;
+    min-width: 78px;
+  }
+}
+@media (max-width: 420px) {
+  .hudTop b {
+    font-size: 12px;
+  }
+  .hudRank {
+    font-size: 11px;
+  }
+  .hudTop {
+    gap: 4px;
+  }
+  .hudRank strong {
+    font-size: 23px;
+  }
+  .racing #transport button,
+  .racing #transport select {
+    padding: 0 6px;
+  }
+  .racing #transport .row {
+    gap: 4px;
+  }
+}
+
+.racing #source .barra-edicion button,
+.racing #source .atajo {
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #d8dce1;
+}
+.racing #source .barra-edicion button svg {
+  flex: none;
+}
+.racing #source .atajo svg {
+  color: #dfddd4;
+  filter: none;
+}
+.racing #source .paleta {
+  padding: 3px 6px;
+  box-shadow: none;
+  border: 0;
+  background: #262a32;
+}
+.racing #source .paleta .atajo {
+  height: 32px;
+  width: 34px;
+}
+.racing #source .barra-edicion {
+  gap: 4px;
+}
+.racing #source .barra-edicion button {
+  width: 27px;
+  height: 26px;
+}
+.racing #source .barra-edicion button:disabled {
+  opacity: 0.52;
+}
+.racing #source .barra-edicion button:hover,
+.racing #source .paleta button:hover {
+  color: var(--amber);
+}
+.racing #source .editor .cm-scroller {
+  overflow: auto;
+}
+.racing #transport #time {
+  outline-offset: 2px;
+}
+.racing #transport #time::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #ffbd394a;
+}
+.racing .raceCam button {
+  font-size: 16px;
+}
+.racing #manual {
+  font-size: 14px;
+}
+.raceCam {
+  gap: 6px;
+}
+.racing #audio {
+  width: 39px;
+  padding: 0;
+}
+.racing #audio[aria-pressed="true"] {
+  color: var(--amber);
+}
+#preflight {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 50%, #272a31f5, #111319);
+  color: #e5e8ed;
+  z-index: 2;
+  padding: 22px;
+  text-align: center;
+}
+#preflight b {
+  font: italic 800 23px var(--f-sport);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+#preflight span {
+  display: block;
+  margin: 0 auto 14px;
+  width: 48px;
+  height: 25px;
+  transform: skewX(-19deg);
+  background: repeating-linear-gradient(
+    90deg,
+    #ffc332 0 8px,
+    transparent 8px 12px
+  );
+  animation: rev 0.75s linear infinite;
+}
+@keyframes rev {
+  to {
+    background-position: 24px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #preflight span {
+    animation: none;
+  }
+}
+@media (max-width: 440px) {
+  .racing #audio,
+  .racing #cameraMode {
+    width: 31px;
+    height: 31px;
+    padding: 0;
+  }
+  .racing #wide {
+    padding: 0 7px;
+  }
+}
+@media (max-height: 530px) and (min-width: 665px) {
+  .raceBar,
+  .racing nav {
+    height: 43px;
+  }
+  .racing #game {
+    height: 100svh;
+    min-height: 0;
+  }
+  .racing #transport .row {
+    gap: 6px;
+  }
+}

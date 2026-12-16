@@ -1,6 +1,50 @@
-# Codemageddon: Autobattler
+# Codemageddon · Carrera Caos
 
-**Prototipo 02 · Kiro vs Oni**
+**Tierra después de la lluvia** abre con seis buggies autónomos en la parrilla. Programa el 07 de Kiro para completar dos vueltas en menos de 80 segundos. El modo Caos incluye módulos y reparaciones. En Práctica puedes estudiar las trazadas sin los efectos de los módulos.
+
+![Parrilla de salida de los buggies en Tierra](docs/tierra.jpg)
+
+## Jugar y revisar una carrera
+
+Abre [k9.html](k9.html#carreras) en un navegador con WebGL 2 y aceleración gráfica. El HTML incluye el simulador, los modelos, las texturas, las fuentes y las guías. Si tu navegador restringe los archivos locales, sirve la carpeta con `python3 -m http.server 8008 --bind 127.0.0.1` y abre [la dirección local](http://127.0.0.1:8008/k9.html#carreras). La ruta `#sumo` abre el duelo clásico. El antiguo `carrera.html` contiene un prototipo 2D independiente.
+
+| Control | Función |
+|---|---|
+| **Correr** o espacio | Reproduce o pausa la simulación del piloto automático. |
+| **Charco** | Pausa en un próximo cruce con agua. El indicador de agarre refleja el contacto de las cuatro ruedas. |
+| **Acción** y paso | Salta a un suceso de Kiro o avanza hasta su próxima decisión. |
+| **C** o cámara | Alterna entre seguimiento, lateral, cenital y frontal. Arrastra para orbitar. Usa la rueda o dos dedos para acercarte. Un doble clic restablece el encuadre. |
+| Altavoz | Activa o silencia el sonido de motor, rodadura y salpicaduras. |
+| **Código** | Abre el editor de JavaScript y Python, el taller y la guía. Al editar, pulsa **Ejecutar** para recalcular. |
+
+## Cómo cambia el agarre
+
+La simulación avanza a 60 Hz. Kiro lee los sensores y emite órdenes a 10 Hz. Hay 39 depresiones en el terreno, algunas unidas. El dibujo de los charcos y los cálculos por rueda usan el mismo mapa. El agarre base del asfalto es 1,00. En barro húmedo es 0,81 y baja progresivamente a 0,28 con las cuatro ruedas en agua profunda. Son parámetros del juego. El agua aumenta la resistencia y reduce la capacidad de corregir un derrape. Si las ruedas de un lado entran primero, el coche puede desviarse.
+
+![Salpicaduras durante la primera vuelta](docs/charco.jpg)
+
+| Sensor | Lectura |
+|---|---|
+| `aguaDelante` | Detecta agua en la misma línea lateral a 0,52 segundos de distancia, con un mínimo de 5 metros. |
+| `charco` | Se activa con las ruedas en contacto y una inmersión media mayor al 5 %. |
+| `agarre` | Valor efectivo entre 0 y 1. En el aire vale cero. La tinta de Caos también reduce el agarre. |
+
+Prueba **Código → Guía → 6 prácticas de carreras → Charcos**. Mueve el carro en el diagrama para comparar dos y cuatro ruedas en agua. Copia el ejemplo en `kiro.js` y compara el tiempo al reservar turbo. Otra prueba rápida en Tierra · Caos consiste en cambiar la espera del ejemplo inicial de `tiempo < 1` a `tiempo < 1.1`.
+
+## Desarrollo
+
+Usa Node.js 24 y `npm ci`. Ejecuta `npm run dev` para desarrollar, `npm test` para comprobar Sumo y Carreras o `npm run portable` para comprobar tipos y compilar `dist/k9.html`. Copia ese archivo a la raíz para actualizar la edición portátil. La calidad del renderizado se adapta durante la reproducción y vuelve a su máximo al pausar.
+
+- `src/race/track.ts`, `water.ts` y `sim.ts` definen el circuito, el mapa de profundidad, la respuesta de los neumáticos y los sensores.
+- `wetTrack.ts`, `trails.ts`, `spray.ts` y `lens.ts` dibujan relieve, reflejos cercanos, huellas, agua desplazada y profundidad de campo.
+- `buggy*.ts` y `venue*.ts` generan los vehículos, los módulos de juego, las tribunas y el paisaje. La suspensión visible sigue el terreno y la pose del chasis.
+- `race.test.ts` comprueba ambas pistas y modos, las seis prácticas, el contacto de las ruedas, la transición al agua y la equivalencia de los programas de ejemplo.
+
+## Fuentes de Carrera Caos
+
+Se partió de [K9 portátil](https://github.com/RubenDarioMena/Codemageddon-Autobattler/tree/c86ff341c7c52a6e1257eb860d34761583737c93) y se recuperaron los fuentes del [prototipo de Carreras](https://github.com/RubenDarioMena/Codemageddon-Autobattler/tree/3b75c44a6aeee0edb39d9896aa69c84c14ef06cf) del mismo repositorio. Los buggies y sus módulos se modelan en código. Los materiales de [tierra](https://polyhaven.com/a/dirt_aerial_03), [surcos](https://polyhaven.com/a/aerial_mud_1), [barro](https://polyhaven.com/a/brown_mud_03) y el [cielo cubierto](https://polyhaven.com/a/kloofendal_overcast_puresky) proceden de Poly Haven, licencia CC0, convertidos a WebP. La tipografía Barlow Condensed usa la [licencia SIL OFL](public/LICENSE-Barlow-Condensed.txt).
+
+## Sumo · Kiro vs Oni
 
 Programa a ambos pilotos para disputar un duelo en una plataforma de cartón. Tienes 30 segundos. El duelo es autónomo y puedes recorrer cada instante de la repetición.
 
@@ -13,16 +57,16 @@ Abre **Guías** en la cabecera. El duelo se pausa y conserva la posición de la 
 | Guía | Prácticas |
 |---|---|
 | [Sumo robótico](guias/sumo.html) | Ángulo, alineación, intensidad de giro, regreso al centro, finta y ritmo. Los ejemplos usan el JavaScript del juego. |
-| [Carreras programadas](guias/carreras.html) | Frenada, rebufo, adelantamiento, neumáticos y daño frontal. La forma del capó ilustra una regla de velocidad según el daño. |
+| [Carreras programadas](guias/carreras.html) | Salida, adelantamiento, salto, lazo, boxes y charcos. Los ejemplos usan JavaScript del juego. |
 | [Drones al ataque](guias/drones.html) | Puntuación en el nexo, intercepción, reparto de roles, reserva de batería y llegada coordinada. |
 
-Cada práctica representa una decisión con lecturas que puedes modificar. Carreras y drones son propuestas de diseño con pseudocódigo. El simulador 3D sigue centrado en sumo.
+Cada práctica representa una decisión con lecturas que puedes modificar. La guía de drones usa pseudocódigo.
 
 ![Cómo cambia el ángulo cuando gira Kiro](docs/angulo.png)
 
-## Primera partida
+## Primera partida de Sumo
 
-1. Con Node.js 24 y npm, ejecuta `npm ci` y después `npm run dev`. Abre la dirección local que indica Vite en un navegador con WebGL 2.
+1. Con Node.js 24 y npm, ejecuta `npm ci` y después `npm run dev`. Abre la dirección local que indica Vite y pulsa **Sumo** en la cabecera.
 2. Pulsa **Ejecutar**. La vista **Cine** sigue el punto medio entre los robots. **Mesa** muestra todo el disco. **Simulación** enseña orientación, centros de masa y velocidades. Las tres reproducen los mismos pasos de Rapier.
 3. Selecciona Kiro y pulsa dos veces **›** en la ventana de telemetría desde el inicio del programa de ejemplo. A los 1,65 s, el rival está a 1,59 m y el borde a 2,13 m. Se cumplen las dos condiciones de la finta. La línea 6 pide `mover(-1, -1)`. Pulsa la orden para localizarla. Las flechas saltan entre cambios de línea y se adaptan al piloto y al programa seleccionados. El **Taller** de la cabecera ajusta masa, fuerza de motor y agarre para el robot seleccionado.
 4. Kiro (7 kg) entra en diagonal y pivota marcha atrás cuando el rival está cerca del borde junto a él. Oni (10 kg) alterna el empuje con una retirada y recupera el centro si pierde contacto junto al límite. Ambos programas son editables. Prueba a cambiar el umbral de 2,2 m o la duración de los ciclos de Oni.

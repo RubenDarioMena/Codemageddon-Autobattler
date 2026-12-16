@@ -14,7 +14,7 @@ const styles = read(css).replace(
 const code = read(js);
 const worker = code.match(/\/assets\/worker-[\w-]+\.js/)[0];
 const workerUrl =
-  'URL.createObjectURL(new Blob([document.getElementById("workerCode").textContent],{type:"text/javascript"}))';
+  '(window._raceWorkerUrl ??= URL.createObjectURL(new Blob([document.getElementById("workerCode").textContent],{type:"text/javascript"})))';
 const main = code.replace(
   /new URL\([^)]*?\/assets\/worker-[^)]*\)/,
   () => workerUrl,
@@ -41,3 +41,5 @@ html = html
       "</script>",
   );
 writeFileSync("dist/Codemageddon-Autobattler.html", html);
+
+writeFileSync("dist/k9.html", html);

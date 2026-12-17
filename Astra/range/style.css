@@ -1,0 +1,312 @@
+#enterRange {
+  color: #101d29;
+  background: #ffac43;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#enterRange svg {
+  width: 17px;
+  height: 17px;
+}
+#range:not([hidden]) {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  background: #0c172b;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  isolation: isolate;
+  font: 600 14px var(--f-body);
+  color: #f6fbff;
+  --pad: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --top: max(16px, env(safe-area-inset-top));
+  --bottom: max(17px, env(safe-area-inset-bottom));
+}
+#range #lab,
+#range .look {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#range .look {
+  cursor: crosshair;
+  background: linear-gradient(#07163540, transparent 20% 75%, #05102885);
+}
+#range button,
+#range .status,
+#range .arsenal {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  color: #f1faff;
+  background: #0b192dec;
+  border: 1px solid #d0eeff55;
+  border-radius: 9px;
+  box-shadow: 0 3px 12px #111f3930;
+  font: 700 14px var(--f-body);
+  height: 44px;
+  min-width: 44px;
+  padding: 0 11px;
+  touch-action: none;
+}
+#range button:hover {
+  background: #203554;
+}
+#range button[aria-pressed="true"] {
+  color: #64f4eb;
+  border-color: currentColor;
+  background: #103643;
+}
+#range button svg {
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+#range .actions {
+  position: absolute;
+  right: var(--pad);
+  top: var(--top);
+  display: flex;
+  gap: 6px;
+}
+#range .status {
+  position: absolute;
+  left: var(--pad);
+  top: var(--top);
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  padding: 12px 15px;
+  gap: 4px;
+  white-space: pre;
+  font: 500 12px var(--f-mono, monospace);
+  pointer-events: none;
+  border-left: 3px solid #58eee0;
+}
+#range .status strong {
+  font: 700 16px var(--f-body);
+}
+#range .status small {
+  font: 600 12px var(--f-body);
+  color: #63f4dd;
+}
+#range .arsenal {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--bottom) + 28px);
+  height: auto;
+  padding: 4px;
+  gap: 3px;
+}
+#range .arsenal button {
+  border: 0;
+  background: none;
+  color: #c1cee2;
+  box-shadow: none;
+  border-radius: 6px;
+}
+#range .arsenal button[aria-pressed="true"] {
+  background: var(--weapon);
+  color: #07162d;
+}
+#range .arsenal b {
+  font: 600 11px monospace;
+  opacity: 0.8;
+}
+#range .guide {
+  position: absolute;
+  bottom: var(--bottom);
+  text-align: center;
+  width: 100%;
+  text-shadow: 0 1px 3px #000;
+  font-size: 13px;
+  pointer-events: none;
+}
+#range .reticle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  box-shadow: 0 0 0 1.5px #0d172b;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#range .reticle:before,
+#range .reticle:after {
+  content: "";
+  position: absolute;
+  width: 36px;
+  height: 3px;
+  left: -15px;
+  top: 1.5px;
+  background: linear-gradient(90deg, #fff 26%, transparent 26% 74%, #fff 74%);
+  filter: drop-shadow(0 1px 1px black);
+}
+#range .reticle:after {
+  transform: rotate(90deg);
+}
+#range.hit .reticle {
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--weapon);
+}
+#range.inspecting :is(.reticle, .status, .pad),
+#range:not(.touch) .pad,
+#range.touch .guide {
+  display: none;
+}
+#range.touch .arsenal {
+  bottom: var(--bottom);
+}
+#range.touch .arsenal b {
+  display: none;
+}
+#range .pad {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: #081b3e66;
+  border: 2px solid #fff9;
+  box-shadow: 0 2px 6px #13284d40;
+  border-radius: 50%;
+  touch-action: none;
+}
+#range .stick {
+  width: clamp(98px, 23vmin, 148px);
+  aspect-ratio: 1;
+  bottom: calc(var(--bottom) + 40px);
+  left: calc(var(--pad) + 16px);
+}
+#range .stick i {
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #edfaffbf;
+  border: 1px solid white;
+  pointer-events: none;
+}
+#range #fire {
+  width: 78px;
+  height: 78px;
+  bottom: calc(var(--bottom) + 55px);
+  right: calc(var(--pad) + 18px);
+  background: #132440b8;
+  color: var(--weapon);
+  border-color: currentColor;
+}
+#range #fire svg {
+  width: 36px;
+  height: 36px;
+}
+#range #jump {
+  right: calc(var(--pad) + 106px);
+  bottom: calc(var(--bottom) + 32px);
+}
+#range #zoom {
+  right: calc(var(--pad) + 7px);
+  bottom: calc(var(--bottom) + 143px);
+}
+@media (max-height: 520px), (max-width: 700px) {
+  #range:not([hidden]) {
+    --pad: max(9px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --top: max(8px, env(safe-area-inset-top));
+    --bottom: max(9px, env(safe-area-inset-bottom));
+  }
+  #range .status {
+    padding: 7px 10px;
+    font-size: 10px;
+    gap: 2px;
+  }
+  #range .status strong {
+    font-size: 13px;
+  }
+  #range .arsenal button {
+    font-size: 12px;
+    padding: 0 8px;
+    height: 38px;
+  }
+  #range .stick {
+    bottom: calc(var(--bottom) + 25px);
+  }
+  #range .actions button {
+    font-size: 12px;
+    height: 41px;
+    min-width: 41px;
+    padding: 0 8px;
+  }
+  #range .guide {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  #range .status {
+    top: calc(var(--top) + 51px);
+  }
+  #range .stick {
+    bottom: calc(var(--bottom) + 79px);
+    left: calc(var(--pad) + 6px);
+  }
+  #range #fire {
+    bottom: calc(var(--bottom) + 96px);
+    right: var(--pad);
+  }
+  #range #jump {
+    bottom: calc(var(--bottom) + 65px);
+    right: calc(var(--pad) + 82px);
+  }
+  #range #zoom {
+    bottom: calc(var(--bottom) + 185px);
+  }
+}
+@container (width < 390px) {
+  .labStage .spawnBar button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .labStage .spawnBar #spawn svg {
+    display: none;
+  }
+}
+@media (min-width: 950px) {
+  #range:not(.touch) .arsenal {
+    top: var(--top);
+    bottom: auto;
+  }
+}
+#range.inspecting .arsenal {
+  display: none;
+}
+#range .health {
+  font-family: monospace;
+}
+@media (min-width: 790px) and (orientation: landscape) {
+  #range.touch .arsenal {
+    top: var(--top);
+    bottom: auto;
+  }
+}
+@media (max-width: 360px) {
+  #range .status {
+    font-size: 9px;
+  }
+  #range .actions {
+    gap: 3px;
+  }
+}
+#range.inspecting .guide {
+  font-size: 0;
+}
+#range.inspecting .guide:after {
+  content: "Arrastra para girar  ·  V para volver a la mira";
+  font-size: 14px;
+}

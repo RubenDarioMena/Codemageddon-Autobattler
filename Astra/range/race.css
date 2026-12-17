@@ -1,0 +1,650 @@
+#astra {
+  --navy: #0a1120;
+  --mint: #68ffe1;
+  --edge: #a3bde137;
+  --glass: #0a1426e8;
+  --pad: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --top: max(16px, env(safe-area-inset-top));
+  --bottom: max(18px, env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  overflow: hidden;
+  background: var(--navy);
+  color: #f8fbff;
+  font: 500 15px var(--f-body);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+}
+#astra * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+#astra [hidden],
+#astra:not([data-phase="menu"]) #chooser,
+#astra:not([data-phase="running"]) #hud,
+#astra:not([data-phase="result"]) #result {
+  display: none !important;
+}
+#astra button,
+#astra a {
+  font: 700 14px var(--f-body);
+  border-radius: 10px;
+  background: var(--glass);
+  color: #edf6ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--edge);
+  min-height: 42px;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0 14px;
+  touch-action: none;
+  gap: 7px;
+}
+#astra button:focus-visible,
+#astra a:focus-visible {
+  outline: 2px solid var(--mint);
+}
+#astra button:active {
+  transform: scale(0.97);
+}
+#astra #road,
+#astra .veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#astra .veil {
+  background: linear-gradient(
+    90deg,
+    #030915fa 0%,
+    #081325f7 31%,
+    #0a132699 44%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+#astra[data-phase="menu"] #road {
+  left: 17%;
+}
+#astra #chooser {
+  position: absolute;
+  left: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(365px, 36vw, 472px);
+  display: grid;
+  gap: clamp(14px, 2.8vh, 28px);
+  max-height: 100%;
+  padding-block: var(--top);
+  overflow: auto;
+  touch-action: pan-y;
+}
+#astra header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#astra .brand {
+  font:
+    700 21px "Chakra Petch",
+    var(--f-body);
+  letter-spacing: 0.2em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#astra .brand i {
+  width: 20px;
+  height: 29px;
+  clip-path: polygon(50% 0, 100% 37%, 50% 100%, 0 37%);
+  background: conic-gradient(
+    from 45deg at 50% 37%,
+    #2f75fe,
+    #21eeff,
+    #203ce3,
+    #b2fffb,
+    #2f75fe
+  );
+}
+#astra header a {
+  background: transparent;
+  color: var(--mint);
+  border-color: #70ffdf5e;
+  min-height: 37px;
+  font-size: 13px;
+}
+#astra small {
+  font: 700 12px var(--f-body);
+  letter-spacing: 0.14em;
+  color: var(--mint);
+}
+#astra h1,
+#astra h2 {
+  font:
+    700 clamp(29px, 3.2vw, 46px)/1.1 "Chakra Petch",
+    var(--f-body);
+  letter-spacing: -0.035em;
+  margin: 7px 0 0;
+}
+#astra #schemes {
+  display: grid;
+  gap: 7px;
+}
+#astra #schemes button {
+  min-height: clamp(48px, 7.1vh, 63px);
+  gap: 12px;
+  justify-content: start;
+  background: #101d33e8;
+}
+#astra #schemes b,
+#astra #schemes span {
+  font-size: 13px;
+  color: #a5b7d2;
+}
+#astra #schemes span {
+  margin-left: auto;
+}
+#astra #schemes strong {
+  font-size: 16px;
+}
+#astra #schemes i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid #8192ae;
+}
+#astra #schemes button[aria-pressed="true"] {
+  border-color: var(--mint);
+  background: linear-gradient(90deg, #135151, #103239);
+  color: var(--mint);
+}
+#astra #schemes button[aria-pressed="true"] :is(b, span) {
+  color: #b6fff2;
+}
+#astra #schemes button[aria-pressed="true"] i {
+  background: var(--mint);
+  border: 3px solid #164747;
+  outline: 1px solid var(--mint);
+}
+#astra #how {
+  color: #dfebff;
+  min-height: 2.8em;
+  line-height: 1.4;
+  margin: 0;
+  text-wrap: pretty;
+}
+#astra .launch {
+  display: flex;
+  gap: 8px;
+}
+#astra .launch button {
+  flex: 1;
+  font-size: 16px;
+  min-height: 52px;
+}
+#astra .launch button:first-child {
+  background: var(--mint);
+  color: #051922;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+#astra button:disabled {
+  opacity: 0.65;
+}
+#astra[data-phase="running"] .veil {
+  background: linear-gradient(#06102199, transparent 25% 68%, #040f2199);
+}
+#astra #hud > * {
+  position: absolute;
+}
+#astra .lap,
+#astra .racks,
+#astra .tally,
+#astra #driveInfo,
+#astra #tips,
+#astra #mark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: var(--glass);
+  padding: 10px 15px;
+  font-weight: 700;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#astra .lap {
+  left: var(--pad);
+  top: var(--top);
+  overflow: hidden;
+}
+#astra .lap strong {
+  font-size: 20px;
+  color: var(--mint);
+}
+#astra .lap i {
+  height: 3px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  background: var(--mint);
+}
+#astra #pause {
+  right: var(--pad);
+  top: var(--top);
+  padding: 0 13px;
+  min-height: 46px;
+}
+#astra #pause b {
+  color: var(--mint);
+}
+#astra #tracker {
+  width: clamp(130px, 15vw, 225px);
+  right: var(--pad);
+  top: calc(var(--top) + 54px);
+  pointer-events: none;
+}
+#astra .racks {
+  padding: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: var(--top);
+  gap: 2px;
+  pointer-events: auto;
+}
+#astra .racks button {
+  border: 0;
+  min-height: 38px;
+  background: transparent;
+  padding-inline: 12px;
+  border-radius: 7px;
+}
+#astra .racks button[aria-pressed="true"] {
+  color: #091522;
+  background: var(--shot);
+}
+#astra .racks b {
+  font-size: 11px;
+  opacity: 0.7;
+}
+#astra .tally {
+  top: calc(var(--top) + 56px);
+  left: var(--pad);
+  font-size: 13px;
+  padding: 6px 10px;
+}
+#astra #driveInfo {
+  bottom: calc(var(--bottom) + 45px);
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 5px;
+  padding: 6px 16px 11px;
+  overflow: hidden;
+}
+#astra #driveInfo strong {
+  font-size: 26px;
+}
+#astra #driveInfo span {
+  font-size: 11px;
+  color: #cfdef5;
+}
+#astra #driveInfo div {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  width: 100%;
+  background: #3a4566;
+}
+#astra #driveInfo i {
+  height: 100%;
+  display: block;
+  background: var(--mint);
+}
+#astra #tips {
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#astra #mark {
+  transform: translate(-50%, -110%);
+  color: #fff;
+  border: 1px solid var(--shot);
+  font-size: 12px;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+#astra #mark:after {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  content: "";
+  border-top: 7px solid var(--shot);
+  border-inline: 6px solid transparent;
+}
+#astra #cursor {
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  color: var(--shot);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 2px #040921);
+}
+#astra #cursor svg {
+  width: 100%;
+}
+#astra #hud :is(.pad, #trigger, #leftLane, #rightLane, #nitro, #brake) {
+  display: none;
+}
+#astra.digital #hud :is(#nitro, #brake),
+#astra.digital[data-mode="lock"] #hud #trigger,
+#astra.digital:is([data-mode="manual"], [data-mode="lock"], [data-mode="twin"])
+  #hud
+  #steer,
+#astra.digital[data-mode="twin"] #hud #turret,
+#astra.digital[data-mode="lanes"] #hud :is(#leftLane, #rightLane) {
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+#astra.digital :is(#tips, .racks b) {
+  display: none;
+}
+#astra.digital #driveInfo {
+  bottom: var(--bottom);
+}
+#astra .pad,
+#astra #trigger {
+  width: clamp(100px, 25vmin, 158px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #10264785;
+  border: 2px solid #deeeff99;
+  bottom: var(--bottom);
+  left: var(--pad);
+}
+#astra .pad i {
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #eeffffd9;
+  box-shadow: 0 3px 12px #04132b55;
+  display: grid;
+  place-items: center;
+  color: #102345;
+  pointer-events: none;
+}
+#astra #turret,
+#astra #trigger {
+  left: auto;
+  right: var(--pad);
+}
+#astra #trigger {
+  width: 80px;
+  bottom: calc(var(--bottom) + 8px);
+  color: var(--shot);
+  border-color: currentColor;
+  background: #061527ce;
+}
+#astra #turret svg {
+  width: 70%;
+}
+#astra #trigger svg {
+  width: 44px;
+}
+#astra #brake,
+#astra #nitro {
+  bottom: calc(var(--bottom) + 8px);
+  width: 70px;
+  height: 48px;
+  background: #0b1832c9;
+}
+#astra #nitro {
+  right: calc(var(--pad) + clamp(110px, 27vmin, 172px));
+  color: var(--mint);
+}
+#astra #brake {
+  left: calc(var(--pad) + clamp(110px, 27vmin, 172px));
+}
+#astra :is(#leftLane, #rightLane) {
+  font-size: 36px;
+  bottom: calc(var(--bottom) + 8px);
+  width: 74px;
+  height: 66px;
+}
+#astra #leftLane {
+  left: var(--pad);
+}
+#astra #rightLane {
+  right: var(--pad);
+}
+#astra #result,
+#astra #issue {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #091324f5;
+  border: 1px solid var(--edge);
+  padding: 24px;
+  border-radius: 16px;
+  width: min(94vw, 462px);
+  max-height: 96%;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#astra #history {
+  display: grid;
+  grid-template-columns: 1.4fr 0.6fr 1fr 1fr;
+  gap: 10px 5px;
+  margin: 22px 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#astra #history span:nth-child(-n + 4) {
+  color: var(--mint);
+}
+#astra #score {
+  margin-top: 10px;
+}
+@media (max-width: 900px) {
+  #astra .racks {
+    top: auto;
+    bottom: var(--bottom);
+  }
+  #astra #driveInfo,
+  #astra.digital #driveInfo {
+    bottom: calc(var(--bottom) + 60px);
+  }
+  #astra #tips {
+    display: none;
+  }
+  #astra .lap {
+    font-size: 12px;
+    gap: 9px;
+    padding: 8px 11px;
+  }
+  #astra .lap strong {
+    font-size: 16px;
+  }
+  #astra #pause {
+    min-height: 39px;
+    font-size: 12px;
+  }
+  #astra #tracker {
+    width: 125px;
+  }
+  #astra .tally {
+    top: calc(var(--top) + 47px);
+  }
+  #astra .racks button {
+    min-height: 36px;
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+@media (max-height: 570px) {
+  #astra {
+    --top: max(8px, env(safe-area-inset-top));
+    --bottom: max(9px, env(safe-area-inset-bottom));
+    --pad: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  #astra #chooser {
+    left: var(--pad);
+    gap: 7px;
+    width: min(47vw, 400px);
+    padding-block: 6px;
+  }
+  #astra .intro small {
+    display: none;
+  }
+  #astra h1 {
+    font-size: 22px;
+    margin: 0;
+  }
+  #astra header a {
+    min-height: 30px;
+    font-size: 12px;
+  }
+  #astra .brand {
+    font-size: 16px;
+  }
+  #astra #schemes {
+    gap: 4px;
+  }
+  #astra #schemes button {
+    min-height: clamp(29px, 9vh, 42px);
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  #astra #schemes strong {
+    font-size: 13px;
+  }
+  #astra #schemes :is(b, span) {
+    font-size: 11px;
+  }
+  #astra #how {
+    font-size: 12px;
+    min-height: 2.8em;
+  }
+  #astra .launch button {
+    min-height: 37px;
+    font-size: 13px;
+  }
+  #astra #driveInfo strong {
+    font-size: 18px;
+  }
+  #astra #driveInfo,
+  #astra.digital #driveInfo {
+    bottom: var(--bottom);
+    left: calc(50% + 152px);
+    padding: 6px 9px 9px;
+  }
+  #astra #tracker {
+    width: 109px;
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  #astra #driveInfo,
+  #astra.digital #driveInfo {
+    bottom: auto;
+    left: 50%;
+    top: var(--top);
+  }
+  #astra #brake {
+    left: var(--pad);
+    bottom: calc(var(--bottom) + 110px);
+  }
+  #astra #nitro {
+    right: var(--pad);
+    bottom: calc(var(--bottom) + 110px);
+  }
+}
+@media (orientation: portrait) {
+  #astra[data-phase="menu"] #road {
+    inset: 0 auto auto 0;
+    height: 43%;
+  }
+  #astra .veil {
+    background: linear-gradient(transparent 18%, #081224df 34%, #081224 43%);
+  }
+  #astra #chooser {
+    left: var(--pad);
+    top: auto;
+    bottom: 0;
+    transform: none;
+    width: auto;
+    right: var(--pad);
+    gap: clamp(9px, 1.8vh, 19px);
+    padding-bottom: var(--bottom);
+  }
+  #astra #schemes button {
+    min-height: clamp(39px, 5.9vh, 57px);
+    padding-inline: 10px;
+    gap: 7px;
+  }
+  #astra #schemes strong {
+    font-size: 14px;
+  }
+  #astra #schemes span {
+    font-size: 11px;
+  }
+  #astra #how {
+    font-size: 14px;
+    min-height: 3em;
+  }
+  #astra .launch button {
+    min-height: 46px;
+  }
+  #astra .intro small {
+    font-size: 10px;
+  }
+  #astra h1 {
+    font-size: 27px;
+  }
+  #astra :is(#steer, #trigger, #turret, #leftLane, #rightLane) {
+    bottom: calc(var(--bottom) + 78px);
+  }
+  #astra #nitro,
+  #astra #brake {
+    bottom: calc(var(--bottom) + 202px);
+  }
+  #astra #nitro {
+    right: var(--pad);
+  }
+  #astra #brake {
+    left: var(--pad);
+  }
+  #astra #driveInfo,
+  #astra.digital #driveInfo {
+    bottom: calc(var(--bottom) + 100px);
+    padding: 5px 10px 10px;
+  }
+  #astra #driveInfo strong {
+    font-size: 19px;
+  }
+  #astra #pause span {
+    display: none;
+  }
+  #astra #tracker {
+    width: 104px;
+  }
+}
+#astra header nav {
+  display: flex;
+  gap: 6px;
+}
+#astra header a {
+  padding-inline: 9px;
+}

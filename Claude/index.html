@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#061216" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Pruebas de control · Claude · Codemageddon</title>
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <div id="juego">
+      <canvas id="lienzo" aria-label="Carrera de prueba"></canvas>
+      <div id="controles"></div>
+      <div id="hud" hidden>
+        <div class="fila">
+          <button id="bPausa" class="ui pill boton-pausa" type="button" aria-label="Pausa">II</button>
+          <span class="pill">P <b id="hPos">4/6</b></span>
+          <span class="pill">V <b id="hVuelta">1/3</b></span>
+          <span class="pill"><b id="hTiempo">0:00.0</b></span>
+          <span class="pill vel"><b id="hVel">0</b> km/h</span>
+        </div>
+        <div class="barras">
+          <div class="barra calor" id="bCalor"><i id="hCalor"></i><span>CALOR</span></div>
+          <div class="barra turbo"><i id="hTurbo"></i><span>TURBO</span></div>
+          <div class="barra chasis" id="bChasis"><i id="hChasis"></i><span>CHASIS</span></div>
+        </div>
+        <div id="hEsquema"></div>
+      </div>
+      <div id="leyenda" class="solo-escritorio" hidden></div>
+      <div id="avisos" aria-live="polite"></div>
+      <div id="cuenta" hidden></div>
+    </div>
+
+    <section id="menu" class="capa">
+      <header class="cabecera">
+        <div class="eyebrow">Codemageddon · rama controller-testing · propuesta de Claude</div>
+        <h1>Pruebas de control <span>correr + disparar</span></h1>
+        <p>
+          Cinco esquemas sobre la misma carrera: tres vueltas, cinco rivales que también disparan y bidones en la trazada.
+          Prueba cada uno en escritorio y en el teléfono, valóralo al terminar y compara los resultados.
+        </p>
+        <div class="chips">
+          <span class="chip" id="mDispositivo"></span>
+          <button class="btn" id="bPantalla" type="button" hidden>Pantalla completa</button>
+          <button class="btn" id="bCopiar" type="button">Copiar resultados</button>
+        </div>
+        <p class="nota" id="mGira" hidden>En el teléfono, gira a horizontal: hay más pista a la vista y los pulgares no tapan el carro.</p>
+      </header>
+      <div id="tarjetas"></div>
+      <section class="tabla-wrap">
+        <h2>Resultados en este navegador</h2>
+        <div id="tabla"></div>
+      </section>
+      <footer class="pie-menu">
+        Mismo motor para todos: el esquema solo traduce las entradas en <code>acelerar</code>, <code>girar</code>, <code>disparar</code>,
+        <code>apuntar</code> y <code>turbo</code>. Código en <code>Claude/esquemas.js</code>.
+      </footer>
+    </section>
+
+    <section id="pausa" class="capa centrada" hidden>
+      <div class="caja">
+        <div class="eyebrow" id="pEsquema"></div>
+        <h2>Pausa</h2>
+        <div class="acciones">
+          <button class="btn primario" id="pSeguir" type="button">Continuar</button>
+          <button class="btn" id="pReiniciar" type="button">Reiniciar</button>
+          <button class="btn" id="pMenu" type="button">Otro esquema</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultado" class="capa centrada" hidden>
+      <div class="caja">
+        <div class="eyebrow" id="rEsquema"></div>
+        <h2 id="rTitulo"></h2>
+        <div class="datos" id="rDatos"></div>
+        <p class="pregunta">¿Qué tan cómodo te resultó este esquema?</p>
+        <div class="estrellas" id="rEstrellas"></div>
+        <p class="nota" id="rEvaluar"></p>
+        <div class="acciones">
+          <button class="btn primario" id="rRepetir" type="button">Repetir</button>
+          <button class="btn" id="rMenu" type="button">Otro esquema</button>
+        </div>
+      </div>
+    </section>
+
+    <script src="motor.js"></script>
+    <script src="esquemas.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
